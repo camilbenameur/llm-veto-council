@@ -1,11 +1,12 @@
 """The frozen corpus (data/): journaled rounds of one council portfolio, and what is rebuilt from them.
 
-Read-only. The arena code is imported (never copied) through PYTHONPATH; see `arena_path`.
+Read-only. The arena code is imported (never copied): from the installed package, or from a checkout; see `arena_path`.
 """
 
 from __future__ import annotations
 
 import gzip
+import importlib.util
 import json
 import os
 import sys
@@ -20,15 +21,21 @@ MEMBER_KEYS = ("news_watcher", "controller", "risk_advocate", "president")
 
 
 def arena_path() -> Path:
-    """Where the arena checkout is (read-only use): $ARENA_PATH, default ~/dev/arena."""
-    return Path(os.environ.get("ARENA_PATH", Path.home() / "dev" / "arena"))
+    """Where arena is (read-only use): $ARENA_PATH, else the installed package's folder, else ~/dev/arena."""
+    if os.environ.get("ARENA_PATH"):
+        return Path(os.environ["ARENA_PATH"])
+    spec = importlib.util.find_spec("arena")
+    if spec is not None and spec.origin:
+        return Path(spec.origin).parent.parent
+    return Path.home() / "dev" / "arena"
 
 
 def use_arena() -> None:
-    """Make `arena` importable, without writing bytecode under the checkout."""
+    """Make `arena` importable, without writing bytecode under the checkout. An installed arena is used as it is,
+    unless $ARENA_PATH names a checkout."""
     sys.dont_write_bytecode = True
     p = str(arena_path())
-    if p not in sys.path:
+    if p not in sys.path and (os.environ.get("ARENA_PATH") or importlib.util.find_spec("arena") is None):
         sys.path.insert(0, p)
 
 

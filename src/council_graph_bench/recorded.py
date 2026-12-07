@@ -1,4 +1,4 @@
-"""A Runner (the `cli -p` seam of arena's AgentDecider) that replays recorded streams: no model, no cost."""
+"""A Runner (the CLI runner seam of arena's AgentDecider) that replays recorded streams: no model, no cost."""
 
 from __future__ import annotations
 

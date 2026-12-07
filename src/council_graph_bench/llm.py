@@ -4,10 +4,10 @@
 
 - `RecordedLLM`: replays the recorded stream of one round (parsed with arena's own `parse_stream`);
 - `FakeLLM`: a scripted, deterministic model with injectable faults (timeouts, errors, malformed output, crashes);
-- `OpenAICompatLLM`: the real provider client, with a hard spending cap. It is NOT used by any test or by the
-  free bench; only `scripts/paid_replay.py` builds it.
+- `OpenAICompatLLM`: a client for any OpenAI-compatible chat-completions endpoint (a local `llama-server`, vLLM,
+  a hosted API), with a hard spending cap. Only `scripts/live_compare.py` builds it against a real endpoint.
 
-`LLMRunner` turns any `LLM` into arena's `Runner` (the `cli -p` seam of the hand-written council), so that
+`LLMRunner` turns any `LLM` into arena's `Runner` (the CLI runner seam of the hand-written council), so that
 both implementations can be driven by the very same replies.
 """
 
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import threading
 import time
 from dataclasses import dataclass, field
@@ -202,60 +203,114 @@ class BudgetExceeded(RuntimeError):
     pass
 
 
-PRICES_USD_PER_MTOK = {  # (input, output); to be re-checked before any paid run
-    "member": (0.10, 0.50),
-    "alt": (2.0, 10.0),
-    "president": (4.0, 20.0),
-}
+def _json_text(text: str) -> Any:
+    """The JSON value in a model's text. A fenced block is unwrapped; anything else that is not JSON raises ValueError."""
+    t = text.strip()
+    if t.startswith("```"):
+        t = t.split("\n", 1)[1] if "\n" in t else ""
+        t = t.rsplit("```", 1)[0]
+    return json.loads(t)
 
 
 class OpenAICompatLLM:
-    """The real provider, through the official SDK, structured output by JSON schema. NOT RUN by tests or the
-    free bench. Spending is capped by `max_usd` on the worst-case estimate of each call, checked BEFORE it."""
+    """A chat-completions client (`POST {base_url}/chat/completions`), structured output by JSON schema.
 
-    def __init__(self, models: dict[str, str], max_usd: float, max_tokens: int = 1200) -> None:
-        import vendor  # imported lazily: nothing here is reached without an API key
+    - `models`: the model name per role, `{"member": ..., "president": ...}`.
+    - the API key is read from the environment variable `api_key_env` (optional: a local server needs none).
+    - `extra_body`: fields merged into every request, e.g. `{"chat_template_kwargs": {"reasoning_effort": "low"}}`
+      for gpt-oss behind `llama-server --jinja`.
+    - spending: `price_in_usd_per_mtok` / `price_out_usd_per_mtok` (0 for a local model). The cap `max_usd` is
+      checked BEFORE each call against that call's worst case, then corrected with the real usage.
+    - an empty `content` (a reasoning model that spent its whole budget thinking) is an empty answer: the reply
+      carries an error and no structured output, which the council handles like any failed member.
+    """
 
-        self.client = vendor.vendor()
+    def __init__(
+        self, base_url: str, models: dict[str, str], *, max_usd: float = 0.0, price_in_usd_per_mtok: float = 0.0,
+        price_out_usd_per_mtok: float = 0.0, api_key_env: str = "OPENAI_API_KEY", extra_body: dict[str, Any] | None = None,
+        max_tokens: int = 4096, temperature: float | None = 0.0, seed: int | None = 0, structured: bool = True,
+        client: Any = None,
+    ) -> None:  # fmt: skip
+        import httpx
+
+        self.base_url = base_url.rstrip("/")
         self.models, self.max_usd, self.max_tokens = models, max_usd, max_tokens
+        self.price_in, self.price_out = price_in_usd_per_mtok, price_out_usd_per_mtok
+        self.extra_body, self.temperature, self.seed, self.structured = dict(extra_body or {}), temperature, seed, structured
+        self.api_key_env = api_key_env
+        self.client = client or httpx.Client()
         self.spent_usd = 0.0
         self._lock = threading.Lock()
 
-    def _price(self, model: str) -> tuple[float, float]:
-        for k, v in PRICES_USD_PER_MTOK.items():
-            if k in model:
-                return v
-        return max(PRICES_USD_PER_MTOK.values())  # unknown model: the dearest price
+    def _request(self, model: str, system: str, user: str, schema: dict[str, Any]) -> dict[str, Any]:
+        body: dict[str, Any] = {
+            "model": model, "max_tokens": self.max_tokens,
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+        }  # fmt: skip
+        if self.temperature is not None:
+            body["temperature"] = self.temperature
+        if self.seed is not None:
+            body["seed"] = self.seed
+        if self.structured:
+            body["response_format"] = {"type": "json_schema", "json_schema": {"name": "answer", "schema": schema, "strict": True}}
+        return {**body, **self.extra_body}
 
     def invoke(self, role: str, system: str, user: str, schema: dict[str, Any], timeout_s: float) -> LLMReply:
+        import httpx
+
         model = self.models["president" if role == "president" else "member"]
-        p_in, p_out = self._price(model)
-        worst = (len(system + user) / 3 * p_in + self.max_tokens * p_out) / 1e6  # 3 chars per token: pessimistic
+        worst = (len(system + user) / 3 * self.price_in + self.max_tokens * self.price_out) / 1e6  # 3 chars per token
         with self._lock:
             if self.spent_usd + worst > self.max_usd:
                 raise BudgetExceeded(f"{self.spent_usd:.4f} USD spent, next call may cost {worst:.4f}, cap {self.max_usd}")
             self.spent_usd += worst  # reserved; corrected below with the real usage
+        headers = {"Content-Type": "application/json"}
+        key = os.environ.get(self.api_key_env)
+        if key:
+            headers["Authorization"] = f"Bearer {key}"
         t0 = time.monotonic()
+
+        def took() -> int:
+            return int((time.monotonic() - t0) * 1000)
+
+        def refund(real: float = 0.0) -> None:
+            with self._lock:
+                self.spent_usd += real - worst
+
         try:
-            msg = self.client.messages.create(
-                model=model, max_tokens=self.max_tokens, system=system, timeout=timeout_s,
-                messages=[{"role": "user", "content": user}],
-                output_config={"format": {"type": "json_schema", "schema": schema}},
-            )  # fmt: skip
-        except Exception as exc:  # noqa: BLE001 (any provider failure becomes a reply with an error)
-            return LLMReply(error=f"provider error: {type(exc).__name__}: {str(exc)[:200]}",
-                            timed_out="timeout" in type(exc).__name__.lower(),
-                            latency_ms=int((time.monotonic() - t0) * 1000))  # fmt: skip
-        u = msg.usage
-        real = (u.input_tokens * p_in + u.output_tokens * p_out) / 1e6
-        with self._lock:
-            self.spent_usd += real - worst
-        text = "".join(b.text for b in msg.content if getattr(b, "type", "") == "text")
+            resp = self.client.post(f"{self.base_url}/chat/completions", json=self._request(model, system, user, schema),
+                                    headers=headers, timeout=timeout_s)  # fmt: skip
+        except httpx.TimeoutException:
+            refund(worst)  # a timed-out call may have been billed: keep the reservation
+            return LLMReply(error=f"timeout after {timeout_s} s", timed_out=True, latency_ms=took())
+        except httpx.HTTPError as exc:
+            refund()
+            return LLMReply(error=f"transport error: {type(exc).__name__}: {str(exc)[:200]}", transport_failure=True, latency_ms=took())
+        if resp.status_code >= 400:
+            refund()
+            return LLMReply(error=f"http {resp.status_code}: {resp.text[:200]}", latency_ms=took())
         try:
-            structured, error = json.loads(text), None
-        except ValueError:
-            structured, error = None, "no structured output"
+            data = resp.json()
+            msg = data["choices"][0]["message"]
+        except (ValueError, KeyError, IndexError, TypeError):
+            refund()
+            return LLMReply(error="malformed response", latency_ms=took())
+        usage = data.get("usage") or {}
+        n_in, n_out = int(usage.get("prompt_tokens") or 0), int(usage.get("completion_tokens") or 0)
+        real = (n_in * self.price_in + n_out * self.price_out) / 1e6
+        refund(real)
+        text = msg.get("content")
+        structured, error = None, None
+        if not isinstance(text, str) or not text.strip():
+            error = "empty answer: reasoning only, no content" if msg.get("reasoning_content") else "empty answer"
+        else:
+            try:
+                structured = _json_text(text)
+            except ValueError:
+                error = "no structured output"
+        if structured is None and error is None:
+            error = "no structured output"
         return LLMReply(
-            structured=structured, error=error, input_tokens=u.input_tokens, output_tokens=u.output_tokens,
-            cost_uusd=int(real * 1e6), latency_ms=int((time.monotonic() - t0) * 1000), model=model,
+            structured=structured, error=error, input_tokens=n_in, output_tokens=n_out, cost_uusd=int(real * 1e6),
+            latency_ms=took(), model=data.get("model") or model,
         )  # fmt: skip

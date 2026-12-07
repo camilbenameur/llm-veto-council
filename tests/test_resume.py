@@ -8,12 +8,14 @@ import subprocess
 import sys
 from pathlib import Path
 
+from council_graph_bench import corpus
+
 NFP = "1796387400"
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def demo(tmp, name, *args, db="c.sqlite"):
-    env = {**os.environ, "PYTHONPATH": f"{ROOT / 'src'}:{os.environ.get('ARENA_PATH', str(Path.home() / 'dev' / 'arena'))}",
+    env = {**os.environ, "PYTHONPATH": f"{ROOT / 'src'}:{corpus.arena_path()}",
            "PYTHONDONTWRITEBYTECODE": "1"}  # fmt: skip
     calls = tmp / f"{name}.calls"
     p = subprocess.run(
