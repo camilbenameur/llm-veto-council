@@ -64,7 +64,7 @@ def test_a_run_compares_both_implementations_on_one_endpoint_and_resumes(server,
             "--extra-body", '{"chat_template_kwargs": {"reasoning_effort": "low"}}']  # fmt: skip
     assert live.main(args) == 0
     doc = json.loads(out.read_text())
-    assert len(doc["rows"]) == 3 and doc["summary"]["agree"] == 3
+    assert len(doc["rows"]) == 3 and doc["summary"]["agree"] == doc["summary"]["same_brakes_and_targets"] == 3
     for r in doc["rows"]:
         assert r["handwritten"]["calls"] == r["graph"]["calls"] == 4 and r["graph"]["audit_chain_ok"]
         assert r["handwritten"]["input_tokens"] == r["graph"]["input_tokens"] == 400
@@ -121,3 +121,10 @@ def test_the_default_output_of_a_control_run_is_named_after_it(server, capsys):
     text = capsys.readouterr().out
     assert text.startswith("19 items x 2 runs of the graph council = 136 model calls")
     assert str(Path("results") / "live-m-control-graph.json") in text and Fake.bodies == []
+
+
+def test_a_different_reason_text_keeps_the_same_brakes():
+    row = {"agree": False, "differences": ["coefficients"], "a": {"coefficients": {"X": "0.5"}}, "b": {"coefficients": {"X": "0.5"}}}
+    assert live.same_brakes(row, "a", "b")
+    assert not live.same_brakes({**row, "b": {"coefficients": {"X": "0"}}}, "a", "b")
+    assert not live.same_brakes({**row, "differences": ["coefficients", "final_bp"]}, "a", "b")

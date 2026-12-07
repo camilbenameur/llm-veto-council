@@ -103,6 +103,12 @@ def sides(doc: dict[str, Any]) -> tuple[str, str]:
     return (impl, f"{impl}-repeat") if impl else ("handwritten", "graph")
 
 
+def same_brakes(row: dict[str, Any], a: str, b: str) -> bool:
+    """Same brake level per instrument, same final targets, same orders: the decision is the same even when the
+    president's reason text or validity differ (both are part of the full coefficients)."""
+    return row["agree"] or (row[a]["coefficients"] == row[b]["coefficients"] and set(row["differences"]) <= {"coefficients"})
+
+
 def run_side(name: str, inp: Any, tally: Tally, cfg: Any) -> tuple[outcome.Outcome, dict[str, Any] | None]:
     if name.startswith("handwritten"):
         return outcome.run_handwritten(inp, tally, cfg), None
@@ -132,7 +138,9 @@ def summarize(doc: dict[str, Any]) -> dict[str, Any]:
     def total(impl: str, key: str) -> Any:
         return sum(r[impl][key] for r in rows)
 
-    s: dict[str, Any] = {"items": len(rows), "agree": sum(r["agree"] for r in rows)}
+    a, b = sides(doc)
+    s: dict[str, Any] = {"items": len(rows), "agree": sum(r["agree"] for r in rows),
+                         "same_brakes_and_targets": sum(same_brakes(r, a, b) for r in rows)}  # fmt: skip
     if not doc["config"].get("control"):
         s |= {"audit_questions_answered": doc["audit"], "graph_audit_chain_ok": sum(r["graph"]["audit_chain_ok"] for r in rows)}
     for impl in sides(doc):
@@ -153,7 +161,9 @@ def markdown(doc: dict[str, Any]) -> str:
         f"Endpoint `{c['base_url']}`, member model `{c['model']}`, president model `{c['president_model']}`, "
         f"extra body `{json.dumps(c['extra_body'])}`, temperature {c['temperature']}, seed {c['seed']}.",
         f"{s['items']} items done, {len(doc['plan'])} planned" + (f". Stopped: {doc['stopped']}" if doc["stopped"] else "."), "",
-        f"Decisions (coefficients, final targets, orders) identical on **{s['agree']} of {s['items']}** items.",
+        f"Decisions (coefficients, final targets, orders) identical on **{s['agree']} of {s['items']}** items; "
+        f"same brake levels, targets and orders on {s['same_brakes_and_targets']} (the rest of the coefficients is the "
+        "president's reason text and validity).",
     ]  # fmt: skip
     if not c.get("control"):
         lines.append(f"Audit questions answered (of 12): hand-written {s['audit_questions_answered']['handwritten']}, graph "
