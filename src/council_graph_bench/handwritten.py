@@ -45,9 +45,24 @@ def rebuild_inputs(rec: corpus.RoundRecord, evs: list[dict[str, Any]], data: dic
 
 
 def council_config():
-    from arena.perp.council import load_council
+    """arena's `load_council` on the frozen config. The copy in data/ names the models generically
+    (`member-model`, `president-model`); arena's loader only accepts its own model names, so they are filled in
+    from arena's constants in a temporary copy. The model names reach neither the messages nor the decisions:
+    both implementations talk to an `LLM`, which chooses the model itself."""
+    import shutil
+    import tempfile
 
-    return load_council(corpus.DATA / "config" / "perp-council-trend-1x.toml")
+    from arena.perp.council import MEMBERS_MODEL, PRESIDENT_MODELS, load_council
+
+    president = next(name for name, label in PRESIDENT_MODELS.items() if label == "president-model")
+    src = corpus.DATA / "config"
+    with tempfile.TemporaryDirectory(prefix="council-config-") as tmp:
+        for f in src.glob("*.toml"):
+            shutil.copy(f, Path(tmp) / f.name)
+        main = Path(tmp) / "perp-council-trend-1x.toml"
+        text = main.read_text().replace('"member-model"', f'"{MEMBERS_MODEL}"').replace('"president-model"', f'"{president}"')
+        main.write_text(text)
+        return load_council(main)
 
 
 def replay_handwritten(rec: corpus.RoundRecord, evs: list[dict[str, Any]], workroot: Path | None = None) -> Replay:
