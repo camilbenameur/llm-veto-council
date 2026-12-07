@@ -2,7 +2,7 @@
 # `council-perp:trend` (scale 2x), retired on axis 10 (docs/lead/LOG.md): at 2x the frozen engine lost 71.6% on 2020-2025
 # (max drawdown -92%); at 1x it is the same engine with half the weights, the same stop, the same 4-hour rounds and the
 # same brake rules. The engine (arena/perp/lab/trend.py, frozen, scale 1x) decides the target of each contract at every
-# 4-hour bar close; three member-model members and an president-model President may only brake it (a coefficient of 1, 0.5 or 0 per
+# 4-hour bar close; three member-model calls and a president-model President may only brake it (a coefficient of 1, 0.5 or 0 per
 # contract); the code executes. Its shadow `benchmark-perp:trend-engine-1x` plays the same target without the LLMs.
 # Hashed (sha256 of the bytes) and journaled with each round.
 kind = "trend-v4"

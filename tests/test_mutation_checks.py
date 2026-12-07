@@ -1,4 +1,4 @@
-"""Adversarial checks added after a review: do the other tests really have teeth?"""
+"""Checks that the other tests fail when the graph is deliberately broken."""
 
 from __future__ import annotations
 

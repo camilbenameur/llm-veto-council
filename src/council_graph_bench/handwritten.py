@@ -54,6 +54,7 @@ def council_config():
 
     from arena.perp.council import MEMBERS_MODEL, PRESIDENT_MODELS, load_council
 
+    # "president-model" is arena's own label in PRESIDENT_MODELS
     president = next(name for name, label in PRESIDENT_MODELS.items() if label == "president-model")
     src = corpus.DATA / "config"
     with tempfile.TemporaryDirectory(prefix="council-config-") as tmp:
