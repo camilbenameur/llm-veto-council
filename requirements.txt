@@ -2,3 +2,4 @@
 -r requirements-arena.txt
 langgraph==1.2.25
 pytest==9.2.0
+langgraph-checkpoint-sqlite==3.1.3
