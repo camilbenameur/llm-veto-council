@@ -96,3 +96,28 @@ def test_the_spending_cap_stops_the_run(server, tmp_path):
     rc = live.main(["--base-url", server, "--model", "m", "--limit", "2", "--max-usd", "0.00001", "--price-in", "5",
                     "--price-out", "20", "--out", str(out)])  # fmt: skip
     assert rc == 1 and json.loads(out.read_text())["stopped"] and Fake.bodies == []
+
+
+@pytest.mark.parametrize("impl", ["handwritten", "graph"])
+def test_a_control_run_repeats_one_implementation(server, tmp_path, impl):
+    out = tmp_path / "control.json"
+    args = ["--base-url", server, "--model", "m", "--limit", "2", "--control", impl, "--out", str(out)]
+    assert live.main(args) == 0
+    doc = json.loads(out.read_text())
+    assert doc["config"]["control"] == impl and doc["summary"]["agree"] == 2
+    for r in doc["rows"]:
+        assert set(r) >= {impl, f"{impl}-repeat"} and "graph" not in set(r) - {impl, f"{impl}-repeat"}
+        assert r[impl]["calls"] == r[f"{impl}-repeat"]["calls"] == 4
+        assert ("audit_chain_ok" in r[impl]) == (impl == "graph")
+    assert "audit_questions_answered" not in doc["summary"]
+    assert len(Fake.bodies) == 16
+    assert f"control run ({impl} twice)" in out.with_suffix(".md").read_text()
+    with pytest.raises(SystemExit):  # a comparison does not resume a control file
+        live.main(["--base-url", server, "--model", "m", "--limit", "2", "--out", str(out)])
+
+
+def test_the_default_output_of_a_control_run_is_named_after_it(server, capsys):
+    assert live.main(["--base-url", server, "--model", "m", "--control", "graph", "--dry-run"]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("19 items x 2 runs of the graph council = 136 model calls")
+    assert str(Path("results") / "live-m-control-graph.json") in text and Fake.bodies == []

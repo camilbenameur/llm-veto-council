@@ -14,7 +14,10 @@ and the synthetic scenarios that have no scripted reply (scripted faults cannot 
 Results are written after every item to results/live-<model>.json (and a summary to results/live-<model>.md); a
 second run with the same arguments skips the items already done (--restart starts over). The two implementations
 run one after the other on each item, in alternating order, so that a server-side prompt cache favours neither.
-Temperature 0 and seed 0 are sent (--temperature, --seed, --no-seed). `--max-usd` caps spending for priced APIs
+Temperature 0 and seed 0 are sent (--temperature, --seed, --no-seed), but a server that batches parallel requests
+(llama-server with several slots, vLLM) does not give the same answer twice. `--control handwritten` (or `graph`)
+runs one implementation twice on each item instead, into results/live-<model>-control-<impl>.json: its rate of
+differing decisions is the noise floor against which the comparison is read. `--max-usd` caps spending for priced APIs
 (with --price-in / --price-out per million tokens); the default 0 is for local models, which cost nothing.
 """
 
@@ -82,13 +85,28 @@ def brief(coeffs: Any) -> dict[str, Any]:
     return {k: (v.get("c", v) if isinstance(v, dict) else v) for k, v in sorted((coeffs or {}).items())}
 
 
-def side(o: outcome.Outcome, t: Tally) -> dict[str, Any]:
-    return {
+def side(o: outcome.Outcome, t: Tally, state: dict[str, Any] | None) -> dict[str, Any]:
+    out = {
         "coefficients": brief(o.coefficients), "final_bp": o.final_bp, "calls": len(t.calls), "roles": sorted(t.calls),
         "input_tokens": t.input_tokens, "output_tokens": t.output_tokens, "seconds": round(o.seconds, 2),
         "reply_errors": t.reply_errors, "member_errors": [[m, e] for m, e in o.members if e],
         "president_error": o.president_error,
     }  # fmt: skip
+    if state is not None:  # graph runs only
+        out |= {"audit_chain_ok": graph.verify_chain(state["audit"]), "audit_entries": len(state["audit"])}
+    return out
+
+
+def sides(doc: dict[str, Any]) -> tuple[str, str]:
+    """Row keys of the two runs on each item: both implementations, or one implementation and its repeat."""
+    impl = doc["config"].get("control")
+    return (impl, f"{impl}-repeat") if impl else ("handwritten", "graph")
+
+
+def run_side(name: str, inp: Any, tally: Tally, cfg: Any) -> tuple[outcome.Outcome, dict[str, Any] | None]:
+    if name.startswith("handwritten"):
+        return outcome.run_handwritten(inp, tally, cfg), None
+    return outcome.run_graph(graph.Council(cfg, tally), inp, tally)
 
 
 def cases(args: argparse.Namespace) -> list[tuple[str, Any]]:
@@ -108,13 +126,16 @@ def estimate_calls(cfg: Any, inp: Any) -> int:
     return len(fake.calls)
 
 
-def summarize(rows: list[dict[str, Any]], audit: dict[str, int]) -> dict[str, Any]:
+def summarize(doc: dict[str, Any]) -> dict[str, Any]:
+    rows = doc["rows"]
+
     def total(impl: str, key: str) -> Any:
         return sum(r[impl][key] for r in rows)
 
-    s: dict[str, Any] = {"items": len(rows), "agree": sum(r["agree"] for r in rows), "audit_questions_answered": audit,
-                         "graph_audit_chain_ok": sum(r["graph"]["audit_chain_ok"] for r in rows)}  # fmt: skip
-    for impl in ("handwritten", "graph"):
+    s: dict[str, Any] = {"items": len(rows), "agree": sum(r["agree"] for r in rows)}
+    if not doc["config"].get("control"):
+        s |= {"audit_questions_answered": doc["audit"], "graph_audit_chain_ok": sum(r["graph"]["audit_chain_ok"] for r in rows)}
+    for impl in sides(doc):
         s[impl] = {
             "calls": total(impl, "calls"), "input_tokens": total(impl, "input_tokens"), "output_tokens": total(impl, "output_tokens"),
             "seconds": round(total(impl, "seconds"), 1), "reply_errors": sum(len(r[impl]["reply_errors"]) for r in rows),
@@ -125,32 +146,37 @@ def summarize(rows: list[dict[str, Any]], audit: dict[str, int]) -> dict[str, An
 
 def markdown(doc: dict[str, Any]) -> str:
     c, s, rows = doc["config"], doc["summary"], doc["rows"]
-    hw, g = s["handwritten"], s["graph"]
+    a, b = sides(doc)
+    hw, g = s[a], s[b]
     lines = [
-        f"# Live comparison: {c['model']}", "",
+        f"# Live {'control run (' + a + ' twice)' if c.get('control') else 'comparison'}: {c['model']}", "",
         f"Endpoint `{c['base_url']}`, member model `{c['model']}`, president model `{c['president_model']}`, "
         f"extra body `{json.dumps(c['extra_body'])}`, temperature {c['temperature']}, seed {c['seed']}.",
         f"{s['items']} items done, {len(doc['plan'])} planned" + (f". Stopped: {doc['stopped']}" if doc["stopped"] else "."), "",
         f"Decisions (coefficients, final targets, orders) identical on **{s['agree']} of {s['items']}** items.",
-        f"Audit questions answered (of 12): hand-written {s['audit_questions_answered']['handwritten']}, graph "
-        f"{s['audit_questions_answered']['graph']}; graph hash chain valid on {s['graph_audit_chain_ok']} of {s['items']} rounds.", "",
-        "| | hand-written | graph |", "|---|---|---|",
+    ]  # fmt: skip
+    if not c.get("control"):
+        lines.append(f"Audit questions answered (of 12): hand-written {s['audit_questions_answered']['handwritten']}, graph "
+                     f"{s['audit_questions_answered']['graph']}; graph hash chain valid on {s['graph_audit_chain_ok']} of {s['items']} rounds.")  # fmt: skip
+    head = ("hand-written", "graph") if not c.get("control") else (a, b)
+    lines += [
+        "", f"| | {head[0]} | {head[1]} |", "|---|---|---|",
         f"| model calls | {hw['calls']} | {g['calls']} |",
         f"| input tokens | {hw['input_tokens']} | {g['input_tokens']} |",
         f"| output tokens | {hw['output_tokens']} | {g['output_tokens']} |",
         f"| wall time (s) | {hw['seconds']} | {g['seconds']} |",
         f"| replies without a usable answer | {hw['reply_errors']} | {g['reply_errors']} |",
         f"| members or president rejected by the parser | {hw['member_or_president_errors']} | {g['member_or_president_errors']} |", "",
-        "| item | called | hand-written | graph | same |", "|---|---|---|---|---|",
+        f"| item | called | {head[0]} | {head[1]} | same |", "|---|---|---|---|---|",
     ]  # fmt: skip
     for r in rows:
-        lines.append(f"| {r['case']} | {r['council_called']} | `{json.dumps(r['handwritten']['coefficients'])}` | "
-                     f"`{json.dumps(r['graph']['coefficients'])}` | {'yes' if r['agree'] else 'no: ' + ', '.join(r['differences'])} |")  # fmt: skip
+        lines.append(f"| {r['case']} | {r['council_called']} | `{json.dumps(r[a]['coefficients'])}` | "
+                     f"`{json.dumps(r[b]['coefficients'])}` | {'yes' if r['agree'] else 'no: ' + ', '.join(r['differences'])} |")  # fmt: skip
     return "\n".join(lines) + "\n"
 
 
 def save(out: Path, doc: dict[str, Any]) -> None:
-    doc["summary"] = summarize(doc["rows"], doc["audit"])
+    doc["summary"] = summarize(doc)
     out.parent.mkdir(parents=True, exist_ok=True)
     for path, text in ((out, json.dumps(doc, indent=1) + "\n"), (out.with_suffix(".md"), markdown(doc))):
         tmp = path.with_name(path.name + ".tmp")
@@ -174,6 +200,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--no-seed", action="store_true", help="do not send a seed")
     ap.add_argument("--no-structured", action="store_true", help="do not send response_format (the prompt alone asks for JSON)")
+    ap.add_argument("--control", choices=("handwritten", "graph"),
+                    help="run this implementation twice on each item (noise floor of the comparison)")
     ap.add_argument("--limit", type=int, help="only the first N items")
     ap.add_argument("--out", type=Path, help="default: results/live-<model>.json")
     ap.add_argument("--restart", action="store_true", help="ignore an existing output file")
@@ -189,14 +217,15 @@ def main(argv: list[str] | None = None) -> int:
         assert isinstance(extra, dict)
     except (ValueError, AssertionError):
         sys.exit("--extra-body must be a JSON object")
-    out = a.out or ROOT / "results" / f"live-{re.sub(r'[^A-Za-z0-9._-]+', '-', a.model)}.json"
+    stem = f"live-{re.sub(r'[^A-Za-z0-9._-]+', '-', a.model)}" + (f"-control-{a.control}" if a.control else "")
+    out = a.out or ROOT / "results" / f"{stem}.json"
     corpus.use_arena()
     cfg = handwritten.council_config()
     if a.timeout_s:
         cfg = dataclasses.replace(cfg, member_timeout_s=a.timeout_s, president_timeout_s=a.timeout_s)
     items = cases(a)
     est = [estimate_calls(cfg, inp) for _, inp in items]
-    print(f"{len(items)} items x 2 implementations = {2 * sum(est)} model calls at most "
+    print(f"{len(items)} items x 2 {'runs of the ' + a.control + ' council' if a.control else 'implementations'} = {2 * sum(est)} model calls at most "
           f"(members x3 + president on each item where the council is called); output {out}")  # fmt: skip
     for (label, _), n in zip(items, est):
         print(f"  {label}: {n} calls per implementation")
@@ -206,6 +235,8 @@ def main(argv: list[str] | None = None) -> int:
     config = {"base_url": a.base_url, "model": a.model, "president_model": president_model, "extra_body": extra,
               "temperature": a.temperature, "seed": None if a.no_seed else a.seed, "structured": not a.no_structured,
               "timeout_s": a.timeout_s, "max_tokens": a.max_tokens}  # fmt: skip
+    if a.control:  # absent otherwise, so that files written before the option still resume
+        config["control"] = a.control
     doc: dict[str, Any] = {"config": config, "plan": [label for label, _ in items], "rows": [], "stopped": None, "audit": {}}
     if out.exists() and not a.restart:
         prev = json.loads(out.read_text())
@@ -227,26 +258,23 @@ def main(argv: list[str] | None = None) -> int:
     for k, (label, inp) in enumerate(items):
         if label in done:
             continue
-        t_hw, t_g = Tally(provider), Tally(provider)
+        names = sides(doc)
+        tallies = {n: Tally(provider) for n in names}
         try:
-            order = ("hw", "g") if k % 2 == 0 else ("g", "hw")
             res: dict[str, Any] = {}
-            for which in order:
-                if which == "hw":
-                    res["hw"] = outcome.run_handwritten(inp, t_hw, cfg)
-                else:
-                    res["g"] = outcome.run_graph(graph.Council(cfg, t_g), inp, t_g)
+            for n in names if k % 2 == 0 else names[::-1]:
+                res[n] = run_side(n, inp, tallies[n], cfg)
         except llmmod.BudgetExceeded as exc:
             doc["stopped"] = str(exc)
             break
-        if t_hw.budget_stop or t_g.budget_stop:  # swallowed by the graph as a failed member: the item is not valid
-            doc["stopped"] = t_hw.budget_stop or t_g.budget_stop
+        stop = next((t.budget_stop for t in tallies.values() if t.budget_stop), None)
+        if stop:  # swallowed by the graph as a failed member: the item is not valid
+            doc["stopped"] = stop
             break
-        hw, (g, state) = res["hw"], res["g"]
-        diff = hw.diff(g, outcome.DECISION_FIELDS)
-        row = {"case": label, "kind": inp.kind, "council_called": hw.council_called, "agree": not diff, "differences": diff,
-               "handwritten": side(hw, t_hw), "graph": {**side(g, t_g), "audit_chain_ok": graph.verify_chain(state["audit"]),
-                                                        "audit_entries": len(state["audit"])}}  # fmt: skip
+        (first, s1), (second, s2) = res[names[0]], res[names[1]]
+        diff = first.diff(second, outcome.DECISION_FIELDS)
+        row = {"case": label, "kind": inp.kind, "council_called": first.council_called, "agree": not diff, "differences": diff,
+               names[0]: side(first, tallies[names[0]], s1), names[1]: side(second, tallies[names[1]], s2)}  # fmt: skip
         doc["rows"].append(row)
         save(out, doc)
         print(f"[{len(doc['rows'])}/{len(items)}] {label}: {'same' if not diff else 'DIFFERENT ' + ','.join(diff)}"
