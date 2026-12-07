@@ -1,0 +1,98 @@
+"""scripts/live_compare.py against an in-process fake chat-completions server: no model, no outside network."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+spec = importlib.util.spec_from_file_location("live_compare", ROOT / "scripts" / "live_compare.py")
+live = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(live)
+
+MEMBER = {"proposals": [], "resume": "nothing abnormal"}
+PRESIDENT = {"coefficients": [], "validity_h": 4, "justification": "No brake: the engine is followed."}
+
+
+class Fake(BaseHTTPRequestHandler):
+    bodies: list[dict] = []
+
+    def do_POST(self):  # noqa: N802
+        body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        type(self).bodies.append(body)
+        president = "## Your role: the President" in body["messages"][0]["content"]
+        if body["model"] == "mute":
+            msg = {"role": "assistant", "content": "", "reasoning_content": "hmm"}
+        else:
+            msg = {"role": "assistant", "content": json.dumps(PRESIDENT if president else MEMBER)}
+        out = json.dumps({"model": body["model"], "usage": {"prompt_tokens": 100, "completion_tokens": 20},
+                          "choices": [{"message": msg}]}).encode()  # fmt: skip
+        self.send_response(200)
+        self.send_header("Content-Length", str(len(out)))
+        self.end_headers()
+        self.wfile.write(out)
+
+    def log_message(self, *args):
+        pass
+
+
+@pytest.fixture()
+def server():
+    Fake.bodies = []
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), Fake)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{srv.server_address[1]}/v1"
+    srv.shutdown()
+
+
+def test_the_plan_is_12_rounds_and_7_scenarios_and_dry_run_sends_nothing(server, capsys, tmp_path):
+    assert live.main(["--base-url", server, "--model", "m", "--dry-run", "--out", str(tmp_path / "o.json")]) == 0
+    text = capsys.readouterr().out
+    assert text.startswith("19 items x 2 implementations = 136 model calls")
+    assert text.count("corpus:") == 12 and text.count("scenario:") == 7
+    assert Fake.bodies == [] and not (tmp_path / "o.json").exists()
+
+
+def test_a_run_compares_both_implementations_on_one_endpoint_and_resumes(server, tmp_path):
+    out = tmp_path / "live.json"
+    args = ["--base-url", server, "--model", "m", "--president-model", "p", "--limit", "3", "--out", str(out),
+            "--extra-body", '{"chat_template_kwargs": {"reasoning_effort": "low"}}']  # fmt: skip
+    assert live.main(args) == 0
+    doc = json.loads(out.read_text())
+    assert len(doc["rows"]) == 3 and doc["summary"]["agree"] == 3
+    for r in doc["rows"]:
+        assert r["handwritten"]["calls"] == r["graph"]["calls"] == 4 and r["graph"]["audit_chain_ok"]
+        assert r["handwritten"]["input_tokens"] == r["graph"]["input_tokens"] == 400
+    assert doc["summary"]["audit_questions_answered"] == {"handwritten": 7, "graph": 12}
+    assert len(Fake.bodies) == 24
+    assert {b["model"] for b in Fake.bodies} == {"m", "p"}
+    assert all(b["temperature"] == 0.0 and b["seed"] == 0 and b["chat_template_kwargs"] == {"reasoning_effort": "low"} for b in Fake.bodies)
+    assert "identical on **3 of 3**" in out.with_suffix(".md").read_text()
+    assert live.main(args) == 0 and len(Fake.bodies) == 24  # everything done: nothing is sent again
+
+
+def test_an_existing_file_with_other_settings_is_refused(server, tmp_path):
+    out = tmp_path / "live.json"
+    live.main(["--base-url", server, "--model", "m", "--limit", "1", "--out", str(out)])
+    with pytest.raises(SystemExit):
+        live.main(["--base-url", server, "--model", "other", "--limit", "1", "--out", str(out)])
+
+
+def test_empty_answers_are_counted_as_replies_without_a_usable_answer(server, tmp_path):
+    out = tmp_path / "live.json"
+    assert live.main(["--base-url", server, "--model", "mute", "--limit", "1", "--out", str(out)]) == 0
+    row = json.loads(out.read_text())["rows"][0]
+    assert row["handwritten"]["reply_errors"] and row["graph"]["reply_errors"]
+    assert row["agree"]  # both fall back on the engine alone
+
+
+def test_the_spending_cap_stops_the_run(server, tmp_path):
+    out = tmp_path / "live.json"
+    rc = live.main(["--base-url", server, "--model", "m", "--limit", "2", "--max-usd", "0.00001", "--price-in", "5",
+                    "--price-out", "20", "--out", str(out)])  # fmt: skip
+    assert rc == 1 and json.loads(out.read_text())["stopped"] and Fake.bodies == []
