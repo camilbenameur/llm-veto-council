@@ -30,18 +30,18 @@
  },
  "latency_with_instant_models": {
   "handwritten": {
-   "median_ms": 65.56,
-   "p95_ms": 311.27,
+   "median_ms": 89.88,
+   "p95_ms": 516.31,
    "n": 115
   },
   "graph_no_checkpoint": {
-   "median_ms": 52.07,
-   "p95_ms": 340.16,
+   "median_ms": 56.78,
+   "p95_ms": 319.41,
    "n": 115
   },
   "graph_sqlite_sync_checkpoint": {
-   "median_ms": 391.84,
-   "p95_ms": 1213.0,
+   "median_ms": 480.21,
+   "p95_ms": 1453.53,
    "n": 115
   },
   "note": "rounds where the council is called; models answer instantly (recorded or scripted), so these are orchestration costs only"
@@ -62,9 +62,9 @@
    "_council": 65,
    "_justification": 19
   },
-  "graph_py_code_lines_total": 264,
+  "graph_py_code_lines_total": 275,
   "graph_nodes_equivalent_to_handwritten": 122,
-  "graph_nodes_without_handwritten_equivalent": 84,
+  "graph_nodes_without_handwritten_equivalent": 95,
   "graph_by_function": {
    "timeout_s": 4,
    "ceiling": 2,
@@ -87,7 +87,7 @@
    "chain": 7,
    "verify_chain": 8,
    "build_graph": 189,
-   "Council": 17
+   "Council": 28
   },
   "note": "arena's pure functions (parse_*, merge_brakes, plan_actions...) are imported by both and counted in neither"
  },
@@ -156,8 +156,8 @@
  "resume": {
   "killed_process_return_code": -9,
   "calls_before_kill": [
-   "news_watcher",
    "controller",
+   "news_watcher",
    "risk_advocate"
   ],
   "calls_after_resume": [

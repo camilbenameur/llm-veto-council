@@ -61,7 +61,7 @@ through arena's own `Runner` seam, so both implementations get exactly the same 
 uv venv --python 3.12 .venv && uv pip install -p .venv/bin/python -r requirements.txt
 export ARENA_PATH=~/dev/arena          # a checkout of arena, used read-only
 export PYTHONDONTWRITEBYTECODE=1
-PYTHONPATH=src .venv/bin/python -m pytest -q                      # about 3 minutes, no network
+PYTHONPATH=src .venv/bin/python -m pytest -q                      # about 3 minutes, no network (35 tests)
 PYTHONPATH=src .venv/bin/python -m council_graph_bench.bench      # the free comparison, writes results/bench.json
 PYTHONPATH=src .venv/bin/python -m council_graph_bench.regression # step 1: hand-written vs journal
 ```
@@ -100,9 +100,17 @@ President timeout; every member down with a working President; a spot-cycle wind
 
 | | median | p95 |
 |---|---|---|
-| hand-written `TrendDecider.decide` (writes its files to a temp dir) | 65.6 ms | 311.3 ms |
-| graph, no checkpoint | 52.1 ms | 340.2 ms |
-| graph, SQLite checkpoint after every step (synchronous) | 391.8 ms | 1213.0 ms |
+| hand-written `TrendDecider.decide` (writes its files to a temp dir) | 89.9 ms | 516.3 ms |
+| graph, no checkpoint | 56.8 ms | 319.4 ms |
+| graph, SQLite checkpoint after every step (synchronous) | 480.2 ms | 1453.5 ms |
+
+This is not a like-for-like timing and does not show that the graph is faster: the hand-written figure includes
+creating a temporary directory, writing `round.json` and arena's runner shim, which the graph does not do, and the
+three variants run in the same order on each round (hand-written first). Read it as "same order of magnitude, and the
+synchronous checkpoint is what costs".
+
+A first run gave 65.6 / 52.1 / 391.8 ms medians on the same machine: the figures move by tens of percent between
+runs, so only the orders of magnitude mean anything. The table is the latest run (`results/bench.json`).
 
 Against a model call (measured in the journal by the study that preceded this repository: a full round takes about 12 s
 of model time) the checkpointed graph adds a few percent; the figure is dominated by SQLite fsyncs on this disk and will
@@ -115,12 +123,17 @@ lost its checkpoint in our test and the members were called again.
 |---|---|
 | hand-written `TrendDecider` class | 242 |
 | graph: nodes with a hand-written equivalent (gate, members, president, resolve, plan, helpers) | 122 |
-| graph: nodes with no hand-written equivalent (risk, approval, audit, chain, resume API) | 84 |
-| `graph.py` in total (including state, wiring, imports) | 264 |
+| graph: nodes with no hand-written equivalent (risk, approval, audit, chain, resume API) | 95 |
+| `graph.py` in total (including state, wiring, imports) | 275 |
 
 Fewer lines for the equivalent part, more lines overall for the added capabilities. This is a count, not a quality claim.
 
-### What each implementation records (a 12-question checklist written for this bench, checked on real run artefacts)
+### What each implementation records (a 12-question checklist written for this bench)
+
+The checklist is the author's, and five of its questions describe features the graph was built to add, so the 12/12
+against 7/12 is a statement of scope, not a measurement of quality. Seven answers are looked up in real run artefacts;
+the five graph-only "no" answers for the hand-written side and the graph's "can be resumed" answer are set as constants
+in `bench.py` (the resume behaviour itself is tested in `tests/test_resume.py`).
 
 Hand-written (decider result and journal fields): 7 of 12. Graph: 12 of 12. The five the hand-written version does not
 answer: brakes in force before the round, policy checks run, human approval, a hash chain over the round's steps (arena's
@@ -128,6 +141,12 @@ journal chains events globally; the decider's own record is not chained), resump
 Per-question table in `results/bench.json` (`audit_coverage`).
 
 ### Resume and approval (separate OS processes, SQLite file shared)
+
+Granularity of a resume: a step whose result was checkpointed is never run again. Killed during the parallel member
+step, the members that had answered and been checkpointed are not called again (test with a 1.5 s delay: 2 members
+done, 1 re-called, then the President) while one still in flight is called again (without the delay a second member
+is re-called as well: the number of calls repeated depends on timing). A resume with a different snapshot than the
+round started with is refused (`StaleInputs`), also when the round was parked at the approval.
 
 | Experiment | Measured |
 |---|---|
@@ -153,7 +172,8 @@ Per-question table in `results/bench.json` (`audit_coverage`).
   A resumed round may decide on a market that has moved; this repository does not implement a maximum age for a resume.
 - The hand-written resume rule is arena's documented behaviour; it was not exercised here.
 - The "risk" node's checks are simple comparisons with arena's own limits; they are not a compliance framework.
-- The audit trail is not signed and not linked to arena's journal; approvals carry a name given by the caller, not an
+- The audit trail's hash chain detects an altered or removed entry in the middle or at the start, but not a trail cut
+  short at its end (nothing anchors its last hash); it is not signed and not linked to arena's journal; approvals carry a name given by the caller, not an
   authenticated identity, and no timestamp.
 - The real-provider client (`OpenAICompatLLM`) is untested against the live API.
 - One portfolio, nine days, one author: no statistical power.

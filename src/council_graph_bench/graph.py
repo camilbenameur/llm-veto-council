@@ -321,14 +321,29 @@ class Council:
         inp = serialize_inputs(i, self.cfg.portfolio)
         return {"configurable": {"thread_id": str(i.round_id), "ctx": Ctx(i.snapshot), "inp": inp}}, inp
 
+    def _refuse_other_inputs(self, config: dict[str, Any], inp: dict[str, Any]) -> bool:
+        """True when the thread has a checkpoint. Raises StaleInputs when it was started on other inputs: the check
+        in the gate node alone runs only on a fresh start, not on a resume after it (a round parked at the approval,
+        or killed before the President, would otherwise go on with a snapshot it did not start with)."""
+        if self.graph.checkpointer is None:
+            return False
+        snap = self.graph.get_state(config)
+        if snap.created_at is None:
+            return False
+        was = (snap.values.get("inp") or {}).get("snapshot_sha256")
+        if was is not None and was != inp["snapshot_sha256"]:
+            raise StaleInputs("the snapshot given at resume is not the one the round started with")
+        return True
+
     def run(self, i: RoundInputs) -> dict[str, Any]:
         """Start the round, or continue it from its checkpoint when the thread already has one."""
         config, inp = self._config(i)
-        started = self.graph.checkpointer is not None and self.graph.get_state(config).created_at is not None
+        started = self._refuse_other_inputs(config, inp)
         return self.graph.invoke(None if started else {"inp": inp}, config, **self._dur)
 
     def answer(self, i: RoundInputs, approved: bool, approver: str) -> dict[str, Any]:
-        config, _ = self._config(i)
+        config, inp = self._config(i)
+        self._refuse_other_inputs(config, inp)
         return self.graph.invoke(Command(resume={"approved": approved, "approver": approver}), config, **self._dur)
 
     def pending(self, i: RoundInputs) -> list[Any]:
