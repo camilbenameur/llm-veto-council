@@ -8,7 +8,7 @@ It is **not** a claim that one implementation trades better, and the numbers bel
 
 ## Context: the Trend Council of arena
 
-[arena](https://github.com/camilbenameur/arena) is an open-source paper-trading project. Its Trend Council works like
+arena is an open-source paper-trading project. Its Trend Council works like
 this: a frozen trend-following engine gives a target position for six crypto perpetual contracts at each 4-hour bar
 close. Three small-model members (a news watcher, a data controller, a risk advocate) each write an opinion; a
 President reads them and may only lower each target (a coefficient of 1, 0.5 or 0). Deterministic code turns the
