@@ -1,0 +1,117 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="t d">
+  <title id="t">council-graph-bench architecture</title>
+  <desc id="d">One council round as a LangGraph state graph. Round inputs enter a gate. When the council is called, three members run in parallel and a president reads their opinions; a merge node combines the decision with the brakes in force, then a deterministic risk check runs, a human approval interrupt can stop the round, orders are planned and the audit chain is sealed. When the council is not called the gate goes straight to the merge. A SQLite checkpointer saves the state after every step, and every node appends an entry to a hash-chained audit log.</desc>
+  <defs>
+    <style>
+      .bg{fill:#0b0f1a}
+      .scope{fill:none;stroke:#7aa2f7;stroke-width:1.5;stroke-dasharray:6 6}
+      .card{fill:#161e35;stroke:#2c3a62;stroke-width:1.2}
+      .hot{fill:#1d1a12;stroke:#ffb547;stroke-width:1.5}
+      .ok{fill:#112019;stroke:#7ee0a5;stroke-width:1.5}
+      .h{font:700 15px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;fill:#e8ecf5;letter-spacing:.02em}
+      .k{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#ffb547;letter-spacing:.14em}
+      .kb{font:700 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#7aa2f7;letter-spacing:.14em}
+      .s{font:400 13px -apple-system,'Segoe UI',Helvetica,Arial,sans-serif;fill:#a3adc6}
+      .m{font:600 13px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#e8ecf5}
+      .ms{font:400 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#8a94ad}
+      .wire{stroke:#ffb547;stroke-width:2;fill:none}
+      .skip{stroke:#53617f;stroke-width:1.6;fill:none;stroke-dasharray:5 5}
+      .trail{stroke:#7ee0a5;stroke-width:1.8;fill:none;stroke-dasharray:5 5}
+      .lbl{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#ffb547}
+      .lblg{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;fill:#7ee0a5}
+    </style>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#ffb547"/></marker>
+    <marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#53617f"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#7ee0a5"/></marker>
+  </defs>
+
+  <rect class="bg" width="1200" height="700" rx="22"/>
+
+  <!-- checkpoint scope -->
+  <rect class="scope" x="24" y="64" width="1152" height="480" rx="16"/>
+  <text class="kb" x="48" y="94">STATE SAVED IN SQLITE AFTER EVERY STEP · THREAD = ROUND</text>
+  <text class="ms" x="1152" y="94" text-anchor="end">kill the process, resume at the last step</text>
+
+  <!-- row A -->
+  <rect class="card" x="48" y="181" width="148" height="84" rx="12"/>
+  <text class="h" x="66" y="207">Round inputs</text>
+  <text class="s" x="66" y="229">engine target,</text>
+  <text class="s" x="66" y="247">snapshot, brakes</text>
+
+  <rect class="card" x="248" y="181" width="150" height="84" rx="12"/>
+  <text class="m" x="266" y="207">gate</text>
+  <text class="s" x="266" y="229">is the council</text>
+  <text class="s" x="266" y="247">called?</text>
+
+  <text class="lbl" x="450" y="122">SEND x3, PARALLEL</text>
+  <rect class="card" x="450" y="130" width="210" height="54" rx="12"/>
+  <text class="h" x="468" y="154">News watcher</text>
+  <text class="ms" x="468" y="173">model call, parsed</text>
+  <rect class="card" x="450" y="196" width="210" height="54" rx="12"/>
+  <text class="h" x="468" y="220">Data controller</text>
+  <text class="ms" x="468" y="239">model call, parsed</text>
+  <rect class="card" x="450" y="262" width="210" height="54" rx="12"/>
+  <text class="h" x="468" y="286">Risk advocate</text>
+  <text class="ms" x="468" y="305">model call, parsed</text>
+
+  <rect class="card" x="712" y="181" width="170" height="84" rx="12"/>
+  <text class="h" x="730" y="207">President</text>
+  <text class="s" x="730" y="229">reads the opinions,</text>
+  <text class="s" x="730" y="247">may only lower</text>
+
+  <rect class="card" x="934" y="181" width="170" height="84" rx="12"/>
+  <text class="m" x="952" y="207">merge</text>
+  <text class="s" x="952" y="229">combine with the</text>
+  <text class="s" x="952" y="247">brakes in force</text>
+
+  <!-- row B (right to left) -->
+  <rect class="card" x="884" y="400" width="220" height="84" rx="12"/>
+  <text class="m" x="902" y="426">risk check</text>
+  <text class="s" x="902" y="448">deterministic limits on</text>
+  <text class="s" x="902" y="466">position and leverage</text>
+
+  <rect class="hot" x="624" y="400" width="220" height="84" rx="12"/>
+  <text class="m" x="642" y="426">human approval</text>
+  <text class="s" x="642" y="448">interrupt above a limit;</text>
+  <text class="s" x="642" y="466">a refusal means reduce-only</text>
+
+  <rect class="card" x="364" y="400" width="220" height="84" rx="12"/>
+  <text class="m" x="382" y="426">orders</text>
+  <text class="s" x="382" y="448">planned from the final</text>
+  <text class="s" x="382" y="466">targets, then recorded</text>
+
+  <rect class="card" x="104" y="400" width="220" height="84" rx="12"/>
+  <text class="m" x="122" y="426">audit</text>
+  <text class="s" x="122" y="448">closes the hash chain</text>
+  <text class="s" x="122" y="466">for the round</text>
+
+  <!-- audit log -->
+  <rect class="ok" x="48" y="580" width="1056" height="84" rx="12"/>
+  <text class="h" x="68" y="610">Hash-chained audit log</text>
+  <text class="s" x="68" y="634">Every node appends an entry (round, node, data, previous hash, hash).</text>
+  <text class="s" x="68" y="652">Change or remove an entry in the middle and the chain no longer verifies.</text>
+
+  <!-- wires row A -->
+  <path class="wire" d="M196 223 H248" marker-end="url(#a)"/>
+  <path class="wire" d="M398 223 H424 M424 157 V289"/>
+  <path class="wire" d="M424 157 H448" marker-end="url(#a)"/>
+  <path class="wire" d="M424 223 H448" marker-end="url(#a)"/>
+  <path class="wire" d="M424 289 H448" marker-end="url(#a)"/>
+  <path class="wire" d="M660 157 H686 V289 M660 289 H686"/>
+  <path class="wire" d="M686 223 H710" marker-end="url(#a)"/>
+  <path class="wire" d="M882 223 H932" marker-end="url(#a)"/>
+
+  <!-- gate skips the members -->
+  <path class="skip" d="M323 265 V362 H960 V267" marker-end="url(#c)"/>
+  <text class="ms" x="705" y="352" text-anchor="middle">council not called: nothing to brake, spot cycle, restoration</text>
+
+  <!-- down to row B and along it -->
+  <path class="wire" d="M1050 265 V398" marker-end="url(#a)"/>
+  <path class="wire" d="M884 442 H846" marker-end="url(#a)"/>
+  <path class="wire" d="M624 442 H586" marker-end="url(#a)"/>
+  <path class="wire" d="M364 442 H326" marker-end="url(#a)"/>
+
+  <!-- audit trail -->
+  <path class="trail" d="M600 544 V578" marker-end="url(#g)"/>
+  <text class="lblg" x="612" y="566">every node appends</text>
+</svg>
