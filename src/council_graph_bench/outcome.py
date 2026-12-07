@@ -34,6 +34,7 @@ class Outcome:
     cost_uusd: int
     calls: list[str]
     seconds: float = 0.0  # wall time of the run (not part of the comparison)
+    raw: Any = None  # the implementation's own result object (hand-written: AgentResult)
 
     def diff(self, other: Outcome, fields: tuple[str, ...] = DECISION_FIELDS + BEHAVIOUR_FIELDS + TEXT_FIELDS) -> list[str]:
         return [f for f in fields if getattr(self, f) != getattr(other, f)]
@@ -83,7 +84,7 @@ def run_handwritten(i: RoundInputs, llm: llmmod.LLM, cfg: Any, workroot: Path | 
     return Outcome(
         t["coefficients"], t["final_bp"], actions, n_err, t["council_called"], t["council_off"], t["president_ok"],
         t["president_error"], members, t["validity_h"], res.decision["justification"], res.cost_uusd,
-        sorted(getattr(llm, "calls", [])), seconds,
+        sorted(getattr(llm, "calls", [])), seconds, res,
     )  # fmt: skip
 
 

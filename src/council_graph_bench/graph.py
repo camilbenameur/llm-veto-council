@@ -210,7 +210,7 @@ def build_graph(cfg: Any, llm: llmmod.LLM, *, checkpointer: Any = None, approval
         else:  # no council, or its President failed: the brakes in force stay (veto) or are lifted (bar)
             brakes = dict(valid) if inp["kind"] == "veto" else {}
         payload = brakes_payload(brakes)
-        return {"brakes": payload, **fact("resolve", 0, {"brakes": payload, "president_ok": pres is not None})}
+        return {"brakes": payload, **fact("resolve", 0, {"prior": inp["prior"], "brakes": payload, "president_ok": pres is not None})}
 
     def risk(state: State) -> dict[str, Any]:
         """Deterministic compliance: no model, no randomness. Arena's policy limits, the invariants of a veto."""
