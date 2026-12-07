@@ -1,0 +1,4 @@
+# Pinned: arena's own versions (from its uv.lock, for what trend_council imports) + the bench's additions.
+-r requirements-arena.txt
+langgraph==1.2.25
+pytest==9.2.0
