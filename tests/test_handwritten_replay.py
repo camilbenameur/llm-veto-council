@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import pytest
 
-from council_graph_bench import corpus, regression
+from llm_veto_council import corpus, regression
 
 
 @pytest.fixture(scope="module")

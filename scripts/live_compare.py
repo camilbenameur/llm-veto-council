@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.dont_write_bytecode = True
 
-from council_graph_bench import bench, corpus, graph, handwritten, inputs, llm as llmmod, outcome, scenarios  # noqa: E402
+from llm_veto_council import bench, corpus, graph, handwritten, inputs, llm as llmmod, outcome, scenarios  # noqa: E402
 
 
 def pick_rounds(recs):

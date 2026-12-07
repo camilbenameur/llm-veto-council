@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import copy
 
-from council_graph_bench import graph, inputs, llm
+from llm_veto_council import graph, inputs, llm
 
 NFP = 1796387400
 

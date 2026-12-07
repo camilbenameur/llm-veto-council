@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="t d">
-  <title id="t">council-graph-bench architecture</title>
-  <desc id="d">One council round as a LangGraph state graph. Round inputs enter a gate. When the council is called, three members run in parallel and a president reads their opinions; a merge node combines the decision with the brakes in force, then a deterministic risk check runs, a human approval interrupt can stop the round, orders are planned and the audit chain is sealed. When the council is not called the gate goes straight to the merge. A SQLite checkpointer saves the state after every step, and every node appends an entry to a hash-chained audit log.</desc>
+  <title id="t">llm-veto-council architecture</title>
+  <desc id="d">One council round as a LangGraph state graph. Round inputs enter a gate. When the council is called, three members run in parallel and a president reads their opinions; a merge node combines the decision with the vetoes in force, then a deterministic risk check runs, a human approval interrupt can stop the round, orders are planned and the audit chain is sealed. When the council is not called the gate goes straight to the merge. A SQLite checkpointer saves the state after every step, and every node appends an entry to a hash-chained audit log.</desc>
   <defs>
     <style>
       .bg{fill:#0b0f1a}
@@ -35,8 +35,8 @@
   <!-- row A -->
   <rect class="card" x="48" y="181" width="148" height="84" rx="12"/>
   <text class="h" x="66" y="207">Round inputs</text>
-  <text class="s" x="66" y="229">engine target,</text>
-  <text class="s" x="66" y="247">snapshot, brakes</text>
+  <text class="s" x="66" y="229">strategy target,</text>
+  <text class="s" x="66" y="247">snapshot, vetoes</text>
 
   <rect class="card" x="248" y="181" width="150" height="84" rx="12"/>
   <text class="m" x="266" y="207">gate</text>
@@ -62,7 +62,7 @@
   <rect class="card" x="934" y="181" width="170" height="84" rx="12"/>
   <text class="m" x="952" y="207">merge</text>
   <text class="s" x="952" y="229">combine with the</text>
-  <text class="s" x="952" y="247">brakes in force</text>
+  <text class="s" x="952" y="247">vetoes in force</text>
 
   <!-- row B (right to left) -->
   <rect class="card" x="884" y="400" width="220" height="84" rx="12"/>
@@ -103,7 +103,7 @@
 
   <!-- gate skips the members -->
   <path class="skip" d="M323 265 V362 H960 V267" marker-end="url(#c)"/>
-  <text class="ms" x="705" y="352" text-anchor="middle">council not called: nothing to brake, spot cycle, restoration</text>
+  <text class="ms" x="705" y="352" text-anchor="middle">council not called: nothing to reduce, or no time left in the cycle</text>
 
   <!-- down to row B and along it -->
   <path class="wire" d="M1050 265 V398" marker-end="url(#a)"/>

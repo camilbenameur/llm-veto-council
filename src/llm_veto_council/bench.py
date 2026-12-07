@@ -1,6 +1,6 @@
 """The free comparison (recorded replies and scripted fakes, no model, no cost).
 
-    python -m council_graph_bench.bench [--out results/bench.json]
+    python -m llm_veto_council.bench [--out results/bench.json]
 
 Everything printed is measured by this run; nothing is estimated.
 """
@@ -156,7 +156,7 @@ def main(argv: list[str] | None = None) -> None:
 
     def proc(name: str, *args: str) -> tuple[int, list[str]]:
         calls = tmpdir / f"{name}.calls"
-        p = subprocess.run([sys.executable, "-m", "council_graph_bench.resume_demo", "--db", str(tmpdir / "r.sqlite"), "--calls", str(calls),
+        p = subprocess.run([sys.executable, "-m", "llm_veto_council.resume_demo", "--db", str(tmpdir / "r.sqlite"), "--calls", str(calls),
                             "--round", "1796387400", *args], capture_output=True, text=True, env=env, cwd=ROOT)  # fmt: skip
         return p.returncode, calls.read_text().split() if calls.exists() else []
 

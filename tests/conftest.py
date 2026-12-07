@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from council_graph_bench import corpus, handwritten, inputs, scenarios
+from llm_veto_council import corpus, handwritten, inputs, scenarios
 
 corpus.use_arena()  # a checkout, only when arena is not installed
 

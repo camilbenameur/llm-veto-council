@@ -6,7 +6,7 @@ import dataclasses
 
 import pytest
 
-from council_graph_bench import graph, inputs, llm, regression
+from llm_veto_council import graph, inputs, llm, regression
 
 from test_resume import NFP as _NFP, demo
 

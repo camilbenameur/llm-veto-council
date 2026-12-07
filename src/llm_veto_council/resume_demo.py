@@ -1,6 +1,6 @@
 """One process of the kill / resume / approval experiments (run as a subprocess by the tests and the bench).
 
-    python -m council_graph_bench.resume_demo --db X.sqlite --calls calls.log --round 1796387400 \
+    python -m llm_veto_council.resume_demo --db X.sqlite --calls calls.log --round 1796387400 \
         [--crash-at president [--crash-delay 1.0]] [--threshold 500] [--answer approve:alice | reject:bob]
 
 Every model call appends its role to --calls BEFORE it is made, so the file survives a SIGKILL.
@@ -66,7 +66,7 @@ def main(argv: list[str] | None = None) -> None:
             "interrupt": [i.value for i in out["__interrupt__"]] if waiting else None,
             "coefficients": res and res["trend"]["coefficients"], "final_bp": res and res["trend"]["final_bp"],
             "actions": res and res["decision"]["actions"],
-            "audit_ok": (not waiting) and __import__("council_graph_bench.graph", fromlist=["x"]).verify_chain(out["audit"]),
+            "audit_ok": (not waiting) and __import__("llm_veto_council.graph", fromlist=["x"]).verify_chain(out["audit"]),
             "audit_nodes": None if waiting else [e["node"] for e in out["audit"]],
         }, default=str))  # fmt: skip
 

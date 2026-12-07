@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from council_graph_bench import corpus
+from llm_veto_council import corpus
 
 NFP = "1796387400"
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +19,7 @@ def demo(tmp, name, *args, db="c.sqlite"):
            "PYTHONDONTWRITEBYTECODE": "1"}  # fmt: skip
     calls = tmp / f"{name}.calls"
     p = subprocess.run(
-        [sys.executable, "-m", "council_graph_bench.resume_demo", "--db", str(tmp / db), "--calls", str(calls), "--round", NFP, *args],
+        [sys.executable, "-m", "llm_veto_council.resume_demo", "--db", str(tmp / db), "--calls", str(calls), "--round", NFP, *args],
         capture_output=True, text=True, env=env, cwd=ROOT,
     )  # fmt: skip
     seen = calls.read_text().split() if calls.exists() else []

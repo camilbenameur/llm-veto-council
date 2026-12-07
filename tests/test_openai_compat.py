@@ -7,7 +7,7 @@ import json
 import httpx
 import pytest
 
-from council_graph_bench import llm as llmmod
+from llm_veto_council import llm as llmmod
 
 SCHEMA = {"type": "object", "properties": {"x": {"type": "integer"}}}
 
