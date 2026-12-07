@@ -313,6 +313,9 @@ class Council:
 
     def __init__(self, cfg: Any, llm: llmmod.LLM, *, checkpointer: Any = None, **kw: Any) -> None:
         self.cfg, self.graph = cfg, build_graph(cfg, llm, checkpointer=checkpointer, **kw)
+        # "sync": the checkpoint is on disk before the next step starts. The default ("async") lost the
+        # checkpoint of a SIGKILLed process in the kill/resume test: the members were called again.
+        self._dur = {"durability": "sync"} if checkpointer is not None else {}
 
     def _config(self, i: RoundInputs) -> dict[str, Any]:
         inp = serialize_inputs(i, self.cfg.portfolio)
@@ -322,11 +325,11 @@ class Council:
         """Start the round, or continue it from its checkpoint when the thread already has one."""
         config, inp = self._config(i)
         started = self.graph.checkpointer is not None and self.graph.get_state(config).created_at is not None
-        return self.graph.invoke(None if started else {"inp": inp}, config)
+        return self.graph.invoke(None if started else {"inp": inp}, config, **self._dur)
 
     def answer(self, i: RoundInputs, approved: bool, approver: str) -> dict[str, Any]:
         config, _ = self._config(i)
-        return self.graph.invoke(Command(resume={"approved": approved, "approver": approver}), config)
+        return self.graph.invoke(Command(resume={"approved": approved, "approver": approver}), config, **self._dur)
 
     def pending(self, i: RoundInputs) -> list[Any]:
         config, _ = self._config(i)

@@ -1,0 +1,1143 @@
+{
+ "seed": 20261207,
+ "scenarios": [
+  {
+   "id": "S01-calm",
+   "category": "calm",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": -1846,
+    "PF_ETHUSD": 1726,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": -601
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": ""
+  },
+  {
+   "id": "S02-calm_flat_account_nothing_to_brake",
+   "category": "calm_flat_account_nothing_to_brake",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": "engine at zero, account flat: the council is not called"
+  },
+  {
+   "id": "S03-brake_bar",
+   "category": "brake_bar",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": -1428,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": -1319,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 2286,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "news_watcher": {
+     "kind": "ok",
+     "structured": {
+      "proposals": [
+       {
+        "instrument": "PF_XBTUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_LINKUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       }
+      ],
+      "resume": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    },
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_XBTUSD",
+        "coefficient": 0.5,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_LINKUSD",
+        "coefficient": 0.5,
+        "reason": "synthetic reason"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S04-brake_bar",
+   "category": "brake_bar",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 1023,
+    "PF_XRPUSD": 1692,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 721
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "news_watcher": {
+     "kind": "ok",
+     "structured": {
+      "proposals": [
+       {
+        "instrument": "PF_LTCUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_SOLUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       }
+      ],
+      "resume": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    },
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_LTCUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_SOLUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S05-brake_bar",
+   "category": "brake_bar",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": -2050,
+    "PF_ETHUSD": 758,
+    "PF_SOLUSD": -837,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "news_watcher": {
+     "kind": "ok",
+     "structured": {
+      "proposals": [
+       {
+        "instrument": "PF_SOLUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_ETHUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       }
+      ],
+      "resume": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    },
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_SOLUSD",
+        "coefficient": 0.5,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_ETHUSD",
+        "coefficient": 0.5,
+        "reason": "synthetic reason"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S06-brake_to_zero",
+   "category": "brake_to_zero",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": -1548,
+    "PF_ETHUSD": -1852,
+    "PF_SOLUSD": -1134,
+    "PF_XRPUSD": 809,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_XBTUSD",
+        "coefficient": 0,
+        "reason": "halt"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S07-veto_only_lower",
+   "category": "veto_only_lower",
+   "kind": "veto",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": -1026,
+    "PF_XRPUSD": 998,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 676
+   },
+   "held": {},
+   "prior": {
+    "PF_SOLUSD": {
+     "c": "0",
+     "until_ts_offset": 3600,
+     "why": "earlier brake"
+    }
+   },
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_SOLUSD",
+        "coefficient": 0.5,
+        "reason": "now"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S08-veto_only_lower",
+   "category": "veto_only_lower",
+   "kind": "veto",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 1114,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -1227,
+    "PF_LINKUSD": -712,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {
+    "PF_ETHUSD": {
+     "c": "0.5",
+     "until_ts_offset": 3600,
+     "why": "earlier brake"
+    }
+   },
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_ETHUSD",
+        "coefficient": 0,
+        "reason": "now"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S09-veto_only_lower",
+   "category": "veto_only_lower",
+   "kind": "veto",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -1370,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 1871,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 610
+   },
+   "held": {},
+   "prior": {
+    "PF_ETHUSD": {
+     "c": "0.5",
+     "until_ts_offset": 3600,
+     "why": "earlier brake"
+    }
+   },
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_ETHUSD",
+        "coefficient": 0.5,
+        "reason": "now"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S10-veto_expired_prior_brake",
+   "category": "veto_expired_prior_brake",
+   "kind": "veto",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 1118,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 2340,
+    "PF_LTCUSD": -654
+   },
+   "held": {},
+   "prior": {
+    "PF_SOLUSD": {
+     "c": "0.5",
+     "until_ts_offset": -60,
+     "why": "expired"
+    }
+   },
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": ""
+  },
+  {
+   "id": "S11-restoration",
+   "category": "restoration",
+   "kind": "restoration",
+   "targets_bp": {
+    "PF_XBTUSD": -1516,
+    "PF_ETHUSD": 1554,
+    "PF_SOLUSD": 2141,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {
+    "PF_XBTUSD": {
+     "c": "0.5",
+     "until_ts_offset": 1800,
+     "why": "kept"
+    }
+   },
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": false,
+   "no_veto_reason": "restoration",
+   "scripts": {},
+   "note": ""
+  },
+  {
+   "id": "S12-malformed_member_not_an_object",
+   "category": "malformed_member_not_an_object",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "news_watcher": {
+     "kind": "ok",
+     "structured": [
+      "oops"
+     ],
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S13-malformed_member_wrong_keys",
+   "category": "malformed_member_wrong_keys",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "controller": {
+     "kind": "ok",
+     "structured": {
+      "proposals": [],
+      "extra": 1,
+      "resume": "x"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S14-malformed_member_coefficient_0_3",
+   "category": "malformed_member_coefficient_0_3",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "risk_advocate": {
+     "kind": "ok",
+     "structured": {
+      "proposals": [
+       {
+        "instrument": "PF_XRPUSD",
+        "coefficient": 0.3,
+        "reason": "x"
+       }
+      ],
+      "resume": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S15-malformed_president_validity_9",
+   "category": "malformed_president_validity_9",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_XRPUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       }
+      ],
+      "validity_h": 9,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S16-malformed_president_coefficient_1_5",
+   "category": "malformed_president_coefficient_1_5",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_XRPUSD",
+        "coefficient": 1.5,
+        "reason": "x"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S17-malformed_president_not_an_object",
+   "category": "malformed_president_not_an_object",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": "no",
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S18-malformed_president_one_bad_item_one_good",
+   "category": "malformed_president_one_bad_item_one_good",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": -2086,
+    "PF_LINKUSD": -2429,
+    "PF_LTCUSD": -583
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_FAKEUSD",
+        "coefficient": 0,
+        "reason": "x"
+       },
+       {
+        "instrument": "PF_XRPUSD",
+        "coefficient": 0.5,
+        "reason": "good"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S19-timeout_one_member",
+   "category": "timeout_one_member",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "controller": {
+     "kind": "timeout",
+     "structured": null,
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S20-timeout_president_bar",
+   "category": "timeout_president_bar",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "timeout",
+     "structured": null,
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S21-timeout_president_veto_keeps_prior",
+   "category": "timeout_president_veto_keeps_prior",
+   "kind": "veto",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {
+    "PF_ETHUSD": {
+     "c": "0.5",
+     "until_ts_offset": 3000,
+     "why": "earlier"
+    }
+   },
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "timeout",
+     "structured": null,
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S22-member_down_exception",
+   "category": "member_down_exception",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "news_watcher": {
+     "kind": "raise",
+     "structured": null,
+     "message": "connection reset",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S23-member_down_error_result",
+   "category": "member_down_error_result",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "risk_advocate": {
+     "kind": "error",
+     "structured": null,
+     "message": "max turns reached",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S24-member_down_no_result",
+   "category": "member_down_no_result",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "controller": {
+     "kind": "no_result",
+     "structured": null,
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S25-all_members_down_president_still_brakes",
+   "category": "all_members_down_president_still_brakes",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "news_watcher": {
+     "kind": "timeout",
+     "structured": null,
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    },
+    "controller": {
+     "kind": "raise",
+     "structured": null,
+     "message": "x",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    },
+    "risk_advocate": {
+     "kind": "no_result",
+     "structured": null,
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    },
+    "president": {
+     "kind": "ok",
+     "structured": {
+      "coefficients": [
+       {
+        "instrument": "PF_ETHUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       },
+       {
+        "instrument": "PF_LINKUSD",
+        "coefficient": 0,
+        "reason": "synthetic reason"
+       }
+      ],
+      "validity_h": 2,
+      "justification": "synthetic"
+     },
+     "message": "",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S26-president_error_result",
+   "category": "president_error_result",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {
+    "president": {
+     "kind": "error",
+     "structured": null,
+     "message": "overloaded",
+     "latency_ms": 800,
+     "cost_uusd": 1400,
+     "input_tokens": 12,
+     "output_tokens": 450
+    }
+   },
+   "note": ""
+  },
+  {
+   "id": "S27-spot_cycle_too_close",
+   "category": "spot_cycle_too_close",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": -2192,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1507,
+    "PF_LTCUSD": 1821
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": 10.0,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": "members would get 5 s: the council is not called"
+  },
+  {
+   "id": "S28-held_contract_keeps_position",
+   "category": "held_contract_keeps_position",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 1589,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 1799,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 1583,
+    "PF_LTCUSD": 819
+   },
+   "held": {
+    "PF_XBTUSD": "data incomplete"
+   },
+   "prior": {},
+   "exposure_bp": {
+    "PF_XBTUSD": 900
+   },
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": ""
+  },
+  {
+   "id": "S29-flip_close_then_open",
+   "category": "flip_close_then_open",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 1800,
+    "PF_ETHUSD": 0,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {
+    "PF_XBTUSD": -1500
+   },
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": ""
+  },
+  {
+   "id": "S30-policy_breach_position_limit",
+   "category": "policy_breach_position_limit",
+   "kind": "bar",
+   "targets_bp": {
+    "PF_XBTUSD": 0,
+    "PF_ETHUSD": 60000,
+    "PF_SOLUSD": 0,
+    "PF_XRPUSD": 0,
+    "PF_LINKUSD": 0,
+    "PF_LTCUSD": 0
+   },
+   "held": {},
+   "prior": {},
+   "exposure_bp": {},
+   "time_left_s": null,
+   "veto": true,
+   "no_veto_reason": null,
+   "scripts": {},
+   "note": "target above max_position_bp (50000): graph clamps, hand-written does not"
+  }
+ ]
+}
