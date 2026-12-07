@@ -1,0 +1,1166 @@
+{
+ "events_kept": 527,
+ "events_sha256": "96867915e3e60dd6353c191644f650017f96c7c8117b7024c560e32a51b1646e",
+ "journal_end_hash": "4d001198d791cdc71cdf1ac652c51e246531e87851935192b995db9ae4ed1bea",
+ "journal_end_seq": 165016,
+ "journal_lines_read": 165017,
+ "n_called": 88,
+ "n_rounds": 102,
+ "portfolio": "council-perp:trend-1x",
+ "rounds": [
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795852800,
+   "round_json_sha256": "c6122bb03009f727993817b55658b55d828af4cf0569e3665d5588694f3f02fd",
+   "seq": 113878
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795867200,
+   "round_json_sha256": "f2868085ab808e132023ce98ab364a415f05f6943549165d176b8d1f231f0fd2",
+   "seq": 114370
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795881600,
+   "round_json_sha256": "d512e547aae4dad84ec6962736d4a90300318bad7926db6f2e3d31274195307e",
+   "seq": 115388
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795896000,
+   "round_json_sha256": "4927d68f5b8a8d926aeb6582abf8725c9bcb792ce9d0f2b6589a0c91d90f02bd",
+   "seq": 116422
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795910400,
+   "round_json_sha256": "0bf2cbbfba6fc01f09f55586a143e630c891c4cf860c9125f17fb90fd1096ad0",
+   "seq": 117444
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795911900,
+   "round_json_sha256": "8882858529819d9df44096b854989498a99c9e9d6c37c51dea9390bb2f636189",
+   "seq": 117527
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795913100,
+   "round_json_sha256": "697df25b7847deda32819e56649540162c384b8154399b2acce0cdc3caae09d0",
+   "seq": 117612
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795914600,
+   "round_json_sha256": "7df2793303ad9d4cfb2c7f95dd3ecfc165b707e735fc68cd80b54f564d71a4dd",
+   "seq": 117751
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795924800,
+   "round_json_sha256": "d6dc1af21c7368a468d79d9542cc147647999793b5fd85dd98c73cd231363bc0",
+   "seq": 118522
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795939200,
+   "round_json_sha256": "c176d9843f528e8483f86511d3cafb8478a4072fd6b7c4ee2d187c14e33a2f72",
+   "seq": 119565
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795953600,
+   "round_json_sha256": "de8bc177bc5e7049b637bedff38170006351463281f758fbee2fa885ab04ca1a",
+   "seq": 120543
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795968000,
+   "round_json_sha256": "c591d4eb2e634c9987c1e889e33e97bcc6798f7829292db79b784c5a3061a864",
+   "seq": 121519
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795982400,
+   "round_json_sha256": "ed440d8ed00b86501bb1af7e1f5920a0104c5e98f24ec5a9dfa138f8e0b74d64",
+   "seq": 122434
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1795996800,
+   "round_json_sha256": "7a10012c19e184daa82fcd00c0f47757b26b5bc63a1aa38b49b0e77c06885697",
+   "seq": 123422
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796011200,
+   "round_json_sha256": "5fee0a375e50ec599137291210cdd78f98d28320394a5ec0f18262939b2aeaef",
+   "seq": 124458
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796025600,
+   "round_json_sha256": "d8cb0331eaef983f3876bfd60c091b83c806644bc8e87ae836cd12f7db4c695f",
+   "seq": 125467
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796040000,
+   "round_json_sha256": "48738f743bcb12b9f888e46dec937c0ac12564e57579539569d10ef7d4592fa7",
+   "seq": 126476
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796054400,
+   "round_json_sha256": "b41fefdaabaa164e89a9d42b95a745009521884249d528e5730150bca0d625d8",
+   "seq": 127506
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796068800,
+   "round_json_sha256": "c3607c85c6d13538c7e79b391fdf707ea1b1fa09915c09c061f8702607cd4c03",
+   "seq": 128470
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796083200,
+   "round_json_sha256": "aaef348e0ad45b0436a3887c5bf2c69cf2a547bddfa75f37fb5d884cec7b156d",
+   "seq": 129464
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796093400,
+   "round_json_sha256": "d2ce36ab6e72dc20347f3f43ba23898263f1f9936c3219d717ec2b2ebc307572",
+   "seq": 130143
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796097600,
+   "round_json_sha256": "11a6da4ad44bb11055d2c989a16341e90137826a91f6c506d3dd52aac0d74423",
+   "seq": 130490
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796112000,
+   "round_json_sha256": "ba7e3d5b2c72479b8cc3dd2d59bd45ee1eb3577ca9d69d20e9ddf59a816e9126",
+   "seq": 131526
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796126400,
+   "round_json_sha256": "dbd439b23f9c6b43c0c569bb3f4781bb437eb4c9bc313f837fa9ae8939c96809",
+   "seq": 132574
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796140800,
+   "round_json_sha256": "b6230fdd1f7a5451a85d56583b74bde275dbfcfa225af5ea031a27a46baafcaa",
+   "seq": 133454
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796155200,
+   "round_json_sha256": "82ef02e1d904545331b620bbf968a1200a566ec8179457a30567014f483c536f",
+   "seq": 134459
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796169600,
+   "round_json_sha256": "5f620ae265fdb11b9789aa210c4ed1db573a45b1db20dba72907ab5142db9f3b",
+   "seq": 135356
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796184000,
+   "round_json_sha256": "6ae0c51054a8999cea4d57a05e85205b522f723a4a38fde1db1c8c48f4dcaf8e",
+   "seq": 136280
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796198400,
+   "round_json_sha256": "25b7b2f961057f351d95f1bce4ebdbcf54e76bdb7543c4dbaef77331a10660b1",
+   "seq": 137200
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796212800,
+   "round_json_sha256": "9ecae587482d4a403fcb232c7c791b28d74e52cdded74d6cae87a9465003c6e5",
+   "seq": 137956
+  },
+  {
+   "kind": "veto",
+   "members": [],
+   "round": 1796215800,
+   "round_json_sha256": "e89072c4433fc1118feca4332f74713e92d04d35b4b6adadf9fde8c2a97e1c68",
+   "seq": 138135
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796227200,
+   "round_json_sha256": "0ae1f9f30c8bbe2e0d753ccceea3b7ce6172c6b4512b0a7a27019a2bbcadd35c",
+   "seq": 138877
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796241600,
+   "round_json_sha256": "9b00017f11596faa71ba977feab6373bcccdba1d6c5449c4368d75be8d76e78a",
+   "seq": 139685
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796256000,
+   "round_json_sha256": "e3b05ad5f61b505b118b8820fe7bae3d7aa79788b8fc43e33d4cdc6741dcf4dd",
+   "seq": 140738
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796270400,
+   "round_json_sha256": "150b101bd8225d0d3f1ac5f69a480ce68a91fe77df56917ce9e6ce15682af5d8",
+   "seq": 141357
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796284800,
+   "round_json_sha256": "e900ad05bad4e1b23095569d54757c51d9ce5126657ac8d0e01e2afc40ed4693",
+   "seq": 142109
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796299200,
+   "round_json_sha256": "7571cae0bb15f6d8aa09582800064af6187b2033f57441a03abd6f1964db85c6",
+   "seq": 143164
+  },
+  {
+   "kind": "bar",
+   "members": [],
+   "round": 1796313600,
+   "round_json_sha256": "355f59535b7c2aee4a43d475dfa90cdd13b97aa475a80eea4e6e429522cdf54b",
+   "seq": 144269
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796328000,
+   "round_json_sha256": "dc9571aba3e702dc9a07b35f3d3f6f69768387e4e789a301a83c88b19acf85c2",
+   "seq": 145282
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796329200,
+   "round_json_sha256": "90d1bc32cc627a3e12654a196a886b6c1d969c7e27ced3518e976dc3c9a45fdc",
+   "seq": 145342
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796331300,
+   "round_json_sha256": "123afe5f8cdbbdf9dea6e222ecfad303b4797aa1eebcd8fe2c63830b1948aedf",
+   "seq": 145496
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796332800,
+   "round_json_sha256": "c4fef226cc640be69990cb398fcce1d72817156f76c9865e6d4f95175de8817d",
+   "seq": 145648
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796334000,
+   "round_json_sha256": "74b917340cfdbb4108c05d85dd9a4893b14c27b43b322607fe41a4f12aed4cc2",
+   "seq": 145736
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796335500,
+   "round_json_sha256": "e63d8119ca3da3a72be648d1f7d39f9c6c54a1b454faf73e14cb48b5773cdbdf",
+   "seq": 145851
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796342400,
+   "round_json_sha256": "5cbee3cbad0410fe0ab99f5519ae02b22f6dc004c8bd5488d31ec3dc325cc127",
+   "seq": 146424
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796346600,
+   "round_json_sha256": "5bda765fd84f5fa538bdc36ad25dcaf3eaa241b52d887f917f2fa91307f8d066",
+   "seq": 146715
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796356800,
+   "round_json_sha256": "2619d3bd759c5526de54f211b348524aedb7e5297a928967bf2e6f2c4b228d52",
+   "seq": 147439
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796371200,
+   "round_json_sha256": "e212285d90d58febbb3f2f07cd3f6352dd3e5e2c92ceebec031dc815f97dd41f",
+   "seq": 148424
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796385600,
+   "round_json_sha256": "10796f4eddcda583856d8edf288794f1511d8b74033b788891318713562e1078",
+   "seq": 149393
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796387400,
+   "round_json_sha256": "11f116b8d717bdcb49fa874cd8a34805045524e46c3ac648a14c1f7002b762cb",
+   "seq": 149510
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796388300,
+   "round_json_sha256": "cae7fc5ebf0cdb4c84ee187e4b4e55bfa66d5c07f42813158f22e75542ae06db",
+   "seq": 149587
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796391000,
+   "round_json_sha256": "6c9e8a8122012b9a1e20b52a3c37fd0366b61fd1a2c8dd4be046b44797d8a587",
+   "seq": 149798
+  },
+  {
+   "kind": "restoration",
+   "members": [],
+   "round": 1796394600,
+   "round_json_sha256": "a367ab330a6ffc84e26d5a9ecb52502d0239bfd2eaad36b1bbcb49364c90d652",
+   "seq": 150060
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796400000,
+   "round_json_sha256": "a70b2e0772d340defe871d8e0878a40e6bafd9fc48597900bb67f76d67010973",
+   "seq": 150499
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796414400,
+   "round_json_sha256": "007dd7e22e06d11cdfd8ef5f5197679daeca6d3581a552c1d7bd19b0dc8fcd0c",
+   "seq": 151399
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796428800,
+   "round_json_sha256": "0bdde7d210e7b24d97a77ebb234588aff848faf5d4c25100965c18c089d7e8ff",
+   "seq": 152268
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796430600,
+   "round_json_sha256": "2afc27b7bd4b291255b7a7d9f070704d95d5ac361dda7f95c81115a92abf63ca",
+   "seq": 152369
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796439900,
+   "round_json_sha256": "384958dec26a165a8d77bd65d9a68206a6b4858ba69dac3a1a13119696f5e914",
+   "seq": 153033
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796441400,
+   "round_json_sha256": "9d51c88c14dbfd7951ecb99ab31fb3657adc0a3bccec280acefc56f924b67e45",
+   "seq": 153133
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796442300,
+   "round_json_sha256": "193317b4364ed0ca8e5e59283c0382ed882a2edcf6eced3f71e958f3b62e1164",
+   "seq": 153195
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796443200,
+   "round_json_sha256": "c6be050506914c5c3c8163fa430d9ad3e13c100f8b8443b2cf46360391cd4ac6",
+   "seq": 153288
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796446800,
+   "round_json_sha256": "7adf27dc234ff52a1eaca07328f5aeb0c8531dcdfd63532bfe2e77c00d5094d8",
+   "seq": 153518
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796457600,
+   "round_json_sha256": "e8fbbc4e4c9ab5ed6344503943b233cc95b4a467ff40165ae2953c1da656e14e",
+   "seq": 154179
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796472000,
+   "round_json_sha256": "d91db3204c1b064bc1b0fd6553a08022e8b8c01ebf3d09c09214406f83e3d627",
+   "seq": 154985
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796478900,
+   "round_json_sha256": "1efc7d5f1b8e02cc521fb06605d3a68b0c2e9a5abf65038002660b0efe8238b4",
+   "seq": 155368
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796480100,
+   "round_json_sha256": "43f8c2207a3e958b0bcc03e61ce1f4d55c188b6a0771a076505e70526f9ad30e",
+   "seq": 155480
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796482200,
+   "round_json_sha256": "595172deaa958c74d9fb97c1892e42a4784799d6f7212372feb42c9ad536dd26",
+   "seq": 155588
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796486400,
+   "round_json_sha256": "118611c7422493af9de45324d62b18a3eb4a13447c5b0491a0bf5240e5c472ec",
+   "seq": 155926
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796489700,
+   "round_json_sha256": "e531e63238ca9332f35c05120c984984728279af0a20a5da439a31fe1372141b",
+   "seq": 156078
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796491500,
+   "round_json_sha256": "8ef937d9840ad2725f200fc4b998e71ff4ed168dacd6221c59ebaf804df2e856",
+   "seq": 156193
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796500800,
+   "round_json_sha256": "68d68fb30ef737593acf156b7fbee6a6d49fe49bd3aac8010637e3d6a2d8dc49",
+   "seq": 156790
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796502000,
+   "round_json_sha256": "5d55fe77d05f2d376fa7a40fe02fb48602433a2c7d58da06a20277628f452513",
+   "seq": 156833
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796503800,
+   "round_json_sha256": "45a3c443e517e85e3cb62246580ef780d54a2f998e9859da0189a60c768d104b",
+   "seq": 156927
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796507100,
+   "round_json_sha256": "9627d9b901c5ad91ae76999b18bd121e3f19ac7fba22f0c6709799eaa67fdb81",
+   "seq": 157079
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796515200,
+   "round_json_sha256": "b290e95914367c3ef27dbd5222487a8ccead85aff37ac5b611e89779807dcaf6",
+   "seq": 157541
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796517000,
+   "round_json_sha256": "2089f1975f59a3a3e48e9e80d70c9f2f4eca3021c2004fb6c009445a019960f3",
+   "seq": 157612
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796520000,
+   "round_json_sha256": "9017043d301a77fc0267b83e7753984141a4cc2c5e820f280db7bb8464c15b6a",
+   "seq": 157798
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796522700,
+   "round_json_sha256": "36156df380fa8101d1fd9b9da2d65ef011777254b9245345d8a7df5448eda5bc",
+   "seq": 157963
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796523900,
+   "round_json_sha256": "1790c8e98d4c70e8980bccdde55e914bb20ed2775f3b99783e78e7938e6fd7eb",
+   "seq": 158054
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796525400,
+   "round_json_sha256": "13ad77f52e92af15eeb758ddbc617336662c27beeb5a255768f119fb672ba068",
+   "seq": 158143
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796526600,
+   "round_json_sha256": "d61507642e8e8feca5b6f08155da08ef512e66efb578f3c7b3ed07a176d1e77d",
+   "seq": 158251
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796527500,
+   "round_json_sha256": "33cd6cc6611918d2ab41d93d31c47010a676bb726054488168e586970898cf61",
+   "seq": 158284
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796529600,
+   "round_json_sha256": "47cceb7c85a9ce75e8adae3235e338129fe19d90a556834ccdfcbe01cd2f137a",
+   "seq": 158453
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796544000,
+   "round_json_sha256": "0c12e40fe85542ae9effe52024df86528003e4019c6596ed16dcd2c56b952ad5",
+   "seq": 159134
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796551500,
+   "round_json_sha256": "49911c0ad5ed0115d17b66be0490b097fe25db64cbd8af3887b3ef05b1d221e7",
+   "seq": 159473
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796552400,
+   "round_json_sha256": "96148b7df1ca4b0cd9a556cfe9693e591856816333790c9ff22579de1bb4b67b",
+   "seq": 159516
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796558400,
+   "round_json_sha256": "d746861588cdf9c4bf553647705b2db67e97354517f7fe2541470bc802d5563c",
+   "seq": 159830
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796560500,
+   "round_json_sha256": "0383460437ee8758d9517f904ca847a3bcb7abd945ed2d859dfbbe7368bb95cf",
+   "seq": 159948
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796561400,
+   "round_json_sha256": "23b122729336970d826aed0c0c3169a9f822d91f986d638b3db963f29233bbe9",
+   "seq": 160032
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796562900,
+   "round_json_sha256": "eb1190c3dce0b777765c2497b0446f65cb2f17164cd97cda346686d01fac2ef4",
+   "seq": 160158
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796572800,
+   "round_json_sha256": "342578461b60196e609c550611cc7b73d3bf42e17ded0f6e457822c1add57719",
+   "seq": 160787
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796574000,
+   "round_json_sha256": "87ca56619c766c61e73e932d68c72c94a015552d7da18494678710f038673411",
+   "seq": 160839
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796587200,
+   "round_json_sha256": "98dacb1178f457df50235e68da4a2e5fe38b5b06875a6b5811c4c4eb99289177",
+   "seq": 161669
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796589900,
+   "round_json_sha256": "55cccbc59575768c819c686857962808ee823b4b39fd75aefa09f1eb39072cb0",
+   "seq": 161786
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate"
+   ],
+   "round": 1796601600,
+   "round_json_sha256": "ced37c1b164d7b11306f42834d6b923b2c96dd5a8ab1af8146d8c43975448061",
+   "seq": 162607
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796602800,
+   "round_json_sha256": "1d04e8732cea24151ad2f2eaea1c4f890bdbd1be275ded598a24bce538d82dc1",
+   "seq": 162639
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796610300,
+   "round_json_sha256": "566aa0b3540835bf7c641592bbaa72a27ad584ba5640d5d6dafe4ce36c81d38c",
+   "seq": 163056
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796616000,
+   "round_json_sha256": "8b24c2547b9e23c12e79bec791b27ad96149ef6b8acc48fdff240e0b734fd394",
+   "seq": 163395
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796620500,
+   "round_json_sha256": "58a82226e1c6ce18f5a728d4995801760801d74a91c1e23e3943cd85c5b49709",
+   "seq": 163685
+  },
+  {
+   "kind": "bar",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796630400,
+   "round_json_sha256": "fceee1d99c3bd2566fb50d0f6c9267285377b96669db03aa9071f447df06d3c8",
+   "seq": 164336
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796633100,
+   "round_json_sha256": "b31f08e5d6c80eff13f2a0118ccaf2adc7a9fce2d5ba91ef16816d00b079eb42",
+   "seq": 164473
+  },
+  {
+   "kind": "veto",
+   "members": [
+    "news_watcher",
+    "controller",
+    "risk_advocate",
+    "president"
+   ],
+   "round": 1796634900,
+   "round_json_sha256": "132e258388a0d8c447f90a40f933aedadc9ddca5b402e1d4622b686bb1aeab82",
+   "seq": 164607
+  }
+ ],
+ "source": "arena journal var-perp/journal/events.jsonl (MIT, same authors)"
+}
