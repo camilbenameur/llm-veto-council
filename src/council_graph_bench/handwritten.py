@@ -54,8 +54,8 @@ def council_config():
 
     from arena.perp.council import MEMBERS_MODEL, PRESIDENT_MODELS, load_council
 
-    # "president-model" is arena's own label in PRESIDENT_MODELS
-    president = next(name for name, label in PRESIDENT_MODELS.items() if label == "president-model")
+    # the trend council's president is the one allowed president model that is not the members' model
+    president = next(name for name in PRESIDENT_MODELS if name != MEMBERS_MODEL)
     src = corpus.DATA / "config"
     with tempfile.TemporaryDirectory(prefix="council-config-") as tmp:
         for f in src.glob("*.toml"):
