@@ -9,7 +9,7 @@ kind = "trend-v4"
 enabled = true
 portfolio = "council-perp:trend-1x"
 name = "Trend Council 1x"
-model = "member-model"            # the three members
+model = "member-model"                # the three members
 president_model = "president-model"
 # A round is three member-model calls and one president-model call (about 0.06 to 0.10 $); 6 to 10 rounds a day: under 1 $ a day.
 # A ceiling against a runaway, not a target.
