@@ -1,8 +1,8 @@
 """30 synthetic scenarios, generated reproducibly from a seed.
 
 The recorded history has almost no brakes (84 of 87 council decisions are "no brake") and no fault at all, so
-behaviour under brakes and under failures can only be tested on invented cases. They are the author's guesses
-about what matters: that is a bias, and the README says so. Each scenario fixes the engine's targets, the brakes in
+behaviour under brakes and under failures can only be tested on invented cases. They encode guesses
+about what matters, which is a bias. Each scenario fixes the engine's targets, the brakes in
 force, the exposure, the time left before the spot cycle, and what every model role answers (a `Script`).
 """
 

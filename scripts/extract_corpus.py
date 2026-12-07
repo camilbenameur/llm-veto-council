@@ -62,7 +62,7 @@ def main() -> None:
     gz_write(out / "events.jsonl.gz", body)
     rounds = [e for e in kept if e["type"] == "round_data"]
     manifest = {
-        "source": "arena journal var-perp/journal/events.jsonl (MIT, same authors)",
+        "source": "arena journal var-perp/journal/events.jsonl (MIT)",
         "portfolio": a.portfolio,
         "journal_lines_read": n_lines,
         "journal_end_seq": last["seq"],
