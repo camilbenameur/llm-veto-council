@@ -108,3 +108,34 @@ def test_a_local_model_costs_nothing_with_the_default_cap():
     p = make(lambda req: answer("{}", usage=(100000, 1000)))
     p.invoke("controller", "s" * 100000, "u", SCHEMA, 10.0)
     assert p.spent_usd == 0.0
+
+
+def test_a_cap_without_prices_is_refused_because_it_could_never_trigger():
+    with pytest.raises(ValueError, match="never trigger"):
+        make(lambda req: answer("{}"), max_usd=5.0)
+    make(lambda req: answer("{}"), max_usd=5.0, price_in_usd_per_mtok=1.0)  # one price is enough to count tokens
+
+
+@pytest.mark.parametrize("url, loopback", [
+    ("http://127.0.0.1:18080/v1", True), ("http://localhost:8000/v1", True), ("http://[::1]:8000/v1", True),
+    ("https://api.example.com/v1", False), ("http://10.0.0.5/v1", False), ("http://localhost.evil.example/v1", False),
+])  # fmt: skip
+def test_loopback_urls(url, loopback):
+    assert llmmod.is_loopback(url) is loopback
+
+
+@pytest.mark.parametrize("url, cap, p_in, p_out, ok", [
+    ("http://127.0.0.1:1/v1", 0.0, 0.0, 0.0, True),  # a local server costs nothing
+    ("http://127.0.0.1:1/v1", 5.0, 0.0, 0.0, False),  # a cap that cannot trigger
+    ("http://127.0.0.1:1/v1", 5.0, 1.0, 2.0, True),
+    ("https://api.example.com/v1", 0.0, 0.0, 0.0, False),  # a hosted endpoint with no limit at all
+    ("https://api.example.com/v1", 5.0, 0.0, 0.0, False),
+    ("https://api.example.com/v1", 0.0, 1.0, 2.0, False),  # prices without a cap
+    ("https://api.example.com/v1", 5.0, 1.0, 2.0, True),
+])  # fmt: skip
+def test_the_spending_setup_check(url, cap, p_in, p_out, ok):
+    if ok:
+        llmmod.check_spending_setup(url, cap, p_in, p_out)
+    else:
+        with pytest.raises(ValueError):
+            llmmod.check_spending_setup(url, cap, p_in, p_out)

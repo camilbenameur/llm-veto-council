@@ -212,6 +212,31 @@ def _json_text(text: str) -> Any:
     return json.loads(t)
 
 
+def is_loopback(base_url: str) -> bool:
+    """True when the URL points at this machine (a local server costs nothing)."""
+    import ipaddress
+    from urllib.parse import urlparse
+
+    host = (urlparse(base_url).hostname or "").lower()
+    if host == "localhost":
+        return True
+    try:
+        return ipaddress.ip_address(host).is_loopback
+    except ValueError:
+        return False
+
+
+def check_spending_setup(base_url: str, max_usd: float, price_in: float, price_out: float) -> None:
+    """Raise ValueError for a spending cap that cannot work. The cap is checked against prices: with both at 0 every
+    call is worth 0 and no cap, whatever its value, ever stops anything. A server outside this machine may bill, so
+    it needs a cap and prices."""
+    priced = price_in > 0 or price_out > 0
+    if max_usd > 0 and not priced:
+        raise ValueError("max_usd is set but both prices are 0: the cap would never trigger; give price_in and price_out")
+    if not is_loopback(base_url) and not (max_usd > 0 and priced):
+        raise ValueError(f"{base_url} is not on this machine and may bill: give max_usd and the prices (USD per million tokens)")
+
+
 class OpenAICompatLLM:
     """A chat-completions client (`POST {base_url}/chat/completions`), structured output by JSON schema.
 
@@ -220,7 +245,9 @@ class OpenAICompatLLM:
     - `extra_body`: fields merged into every request, e.g. `{"chat_template_kwargs": {"reasoning_effort": "low"}}`
       for gpt-oss behind `llama-server --jinja`.
     - spending: `price_in_usd_per_mtok` / `price_out_usd_per_mtok` (0 for a local model). The cap `max_usd` is
-      checked BEFORE each call against that call's worst case, then corrected with the real usage.
+      checked BEFORE each call against that call's worst case, then corrected with the real usage. It only works
+      with prices: a cap with both prices at 0 is refused (`check_spending_setup` also refuses a remote URL without
+      a cap and prices; `scripts/live_compare.py` calls it).
     - an empty `content` (a reasoning model that spent its whole budget thinking) is an empty answer: the reply
       carries an error and no structured output, which the council handles like any failed member.
     """
@@ -233,6 +260,8 @@ class OpenAICompatLLM:
     ) -> None:  # fmt: skip
         import httpx
 
+        if max_usd > 0 and not (price_in_usd_per_mtok > 0 or price_out_usd_per_mtok > 0):
+            raise ValueError("max_usd is set but both prices are 0: the cap would never trigger; give the prices")
         self.base_url = base_url.rstrip("/")
         self.models, self.max_usd, self.max_tokens = models, max_usd, max_tokens
         self.price_in, self.price_out = price_in_usd_per_mtok, price_out_usd_per_mtok

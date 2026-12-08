@@ -18,7 +18,8 @@ Temperature 0 and seed 0 are sent (--temperature, --seed, --no-seed), but a serv
 (llama-server with several slots, vLLM) does not give the same answer twice. `--control handwritten` (or `graph`)
 runs one implementation twice on each item instead, into results/live-<model>-control-<impl>.json: its rate of
 differing decisions is the noise floor against which the comparison is read. `--max-usd` caps spending for priced APIs
-(with --price-in / --price-out per million tokens); the default 0 is for local models, which cost nothing.
+(with --price-in / --price-out per million tokens, required: a cap without prices never triggers); the default 0 is
+for a server on this machine, which costs nothing. A server elsewhere needs a cap and prices.
 """
 
 from __future__ import annotations
@@ -212,7 +213,7 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--president-model", help="default: the same as --model (a different president would measure the model)")
     ap.add_argument("--extra-body", default="{}", help="JSON merged into every request body")
     ap.add_argument("--api-key-env", default="OPENAI_API_KEY", help="environment variable holding the key (optional for local servers)")
-    ap.add_argument("--max-usd", type=float, default=0.0, help="hard spending cap; 0 (default) is for free local models")
+    ap.add_argument("--max-usd", type=float, default=0.0, help="spending cap in USD, enforced only with --price-in/--price-out (refused without them); 0 (default) is for a server on this machine")
     ap.add_argument("--price-in", type=float, default=0.0, help="USD per million input tokens")
     ap.add_argument("--price-out", type=float, default=0.0, help="USD per million output tokens")
     ap.add_argument("--timeout-s", type=float, help="per-call timeout for members and president (default: the council config's)")
@@ -256,6 +257,10 @@ def main(argv: list[str] | None = None) -> int:
         print(f"  {label}: {n} calls per implementation")
     if a.dry_run:
         return 0
+    try:
+        llmmod.check_spending_setup(a.base_url, a.max_usd, a.price_in, a.price_out)
+    except ValueError as exc:
+        sys.exit(str(exc))
 
     config = {"base_url": a.base_url, "model": a.model, "president_model": president_model, "extra_body": extra,
               "temperature": a.temperature, "seed": None if a.no_seed else a.seed, "structured": not a.no_structured,

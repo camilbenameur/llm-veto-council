@@ -98,6 +98,18 @@ def test_the_spending_cap_stops_the_run(server, tmp_path):
     assert rc == 1 and json.loads(out.read_text())["stopped"] and Fake.bodies == []
 
 
+def test_a_cap_without_prices_stops_the_run_before_any_call(server, tmp_path):
+    with pytest.raises(SystemExit, match="never trigger"):
+        live.main(["--base-url", server, "--model", "m", "--limit", "1", "--max-usd", "5", "--out", str(tmp_path / "o.json")])
+    assert Fake.bodies == [] and not (tmp_path / "o.json").exists()
+
+
+def test_a_remote_endpoint_without_a_cap_and_prices_is_refused(tmp_path):
+    with pytest.raises(SystemExit, match="may bill"):
+        live.main(["--base-url", "https://api.example.com/v1", "--model", "m", "--out", str(tmp_path / "o.json")])
+    assert not (tmp_path / "o.json").exists()
+
+
 @pytest.mark.parametrize("impl", ["handwritten", "graph"])
 def test_a_control_run_repeats_one_implementation(server, tmp_path, impl):
     out = tmp_path / "control.json"
