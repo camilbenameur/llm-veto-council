@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from llm_veto_council import corpus, handwritten, inputs, scenarios
+from llm_veto_council import corpus, handwritten, scenarios
 
 corpus.use_arena()  # a checkout, only when arena is not installed
 

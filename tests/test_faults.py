@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from llm_veto_council import graph, llm, outcome
+from llm_veto_council import graph, outcome
 
 from conftest import build
 

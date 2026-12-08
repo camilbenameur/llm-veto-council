@@ -17,8 +17,8 @@ def corpus_pairs(cfg, rounds, events):
     for rec in rounds:
         inp = inputs.from_corpus(rec, events)
         a = outcome.run_handwritten(inp, llm.RecordedLLM(rec.round_id), cfg)
-        l = llm.RecordedLLM(rec.round_id)
-        b, state = outcome.run_graph(graph.Council(cfg, l), inp, l)
+        replay = llm.RecordedLLM(rec.round_id)
+        b, state = outcome.run_graph(graph.Council(cfg, replay), inp, replay)
         out.append((rec, a, b, state))
     return out
 

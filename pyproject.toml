@@ -17,3 +17,13 @@ packages = ["src/llm_veto_council"]
 testpaths = ["tests"]
 pythonpath = ["src"]
 addopts = "-p no:cacheprovider"
+
+[tool.ruff]
+line-length = 140
+target-version = "py312"
+
+[tool.ruff.lint]
+# Errors, pyflakes, warnings: unused imports and names, ambiguous names, syntax slips. E501 is off on purpose: the
+# tables of the scenarios and the bench keep one record per line (see the `fmt: skip` blocks), and no formatter is enforced.
+select = ["E", "F", "W"]
+ignore = ["E501"]

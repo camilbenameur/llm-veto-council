@@ -5,11 +5,11 @@ from __future__ import annotations
 import json
 import tempfile
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
-from . import corpus, handwritten, llm as llmmod
+from . import corpus, llm as llmmod
 from .inputs import RoundInputs
 
 # the fields that must be equal for two implementations to "agree" on a round

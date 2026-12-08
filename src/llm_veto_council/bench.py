@@ -15,7 +15,6 @@ import statistics
 import subprocess
 import sys
 import tempfile
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
@@ -43,7 +42,6 @@ def loc_report() -> dict[str, Any]:
     a_src = arena_file.read_text()
     a_tree = ast.parse(a_src)
     td = next(n for n in a_tree.body if isinstance(n, ast.ClassDef) and n.name == "TrendDecider")
-    vm = next(n for n in a_tree.body if isinstance(n, ast.ClassDef) and n.name == "VetoMemberDecider")
     hand = code_lines(a_src, td.lineno, td.end_lineno, a_tree)
     hand_methods = {f.name: code_lines(a_src, f.lineno, f.end_lineno, a_tree) for f in td.body if isinstance(f, ast.FunctionDef)}
     g_file = Path(graph.__file__)

@@ -105,10 +105,9 @@ def build_graph(cfg: Any, llm: llmmod.LLM, *, checkpointer: Any = None, approval
     from arena.perp.agent import parse_decision
     from arena.perp.ledger import BP
     from arena.perp.trend_council import (
-        BAR_S, DECISION_SCHEMA, ENGINE_VERSION, HALVES, MAX_ACTIONS, MIN_CALL_S, PRESIDENT, PROPOSAL_SCHEMA,
+        BAR_S, DECISION_SCHEMA, ENGINE_VERSION, MAX_ACTIONS, MIN_CALL_S, PRESIDENT, PROPOSAL_SCHEMA,
         STAGE_A, EngineTarget, TrendDecider, VetoMemberDecider, brakes_from_payload, brakes_payload, final_targets,
         member_sha256, merge_brakes, parse_president, parse_proposals, plan_actions, prompts_sha256,
-        member_prompt,
     )  # fmt: skip
 
     portfolio, policy = cfg.portfolio, cfg.policy
