@@ -45,3 +45,13 @@ def pytest_collection_modifyitems(config, items):
         for item in items:
             if "test_openai_compat" not in item.nodeid:
                 item.add_marker(skip)
+
+
+def make_spec(targets=None, **kw):
+    """A scenario spec (the shape of data/scenarios.json) written inline: engine targets, exposure, brakes, scripts."""
+    from arena.perp.agent import INSTRUMENTS
+
+    spec = {"id": "T-inline", "category": "inline", "kind": "bar", "targets_bp": {i: 0 for i in INSTRUMENTS}, "held": {},
+            "prior": {}, "exposure_bp": {}, "time_left_s": None, "veto": True, "no_veto_reason": None, "scripts": {}, "note": ""}  # fmt: skip
+    spec["targets_bp"] = {**spec["targets_bp"], **(targets or {})}
+    return {**spec, **kw}

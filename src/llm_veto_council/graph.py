@@ -230,7 +230,8 @@ def build_graph(cfg: Any, llm: llmmod.LLM, *, checkpointer: Any = None, approval
         gross = sum(abs(f) for f in final.values())
         if gross > policy.max_leverage_bp:  # arena's gross-exposure limit: scale every contract down
             violations.append({"check": "max_leverage_bp", "gross": gross, "limit": policy.max_leverage_bp})
-            final = {i: f * policy.max_leverage_bp // gross for i, f in final.items()}
+            # truncate toward zero: floor division would round a short away from zero and could leave gross above the limit
+            final = {i: (abs(f) * policy.max_leverage_bp // gross) * (1 if f >= 0 else -1) for i, f in final.items()}
         cur, band = inp["exposure_bp"], cfg.trend.rebalance_band_bp
         increase = 0  # exposure the round would ADD (what a human is asked to approve)
         for i, f in final.items():
