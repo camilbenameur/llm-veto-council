@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" width="1200" height="700" role="img" aria-labelledby="t d">
   <title id="t">llm-veto-council architecture</title>
-  <desc id="d">One council round as a LangGraph state graph. Round inputs enter a gate. When the council is called, three members run in parallel and a president reads their opinions; a merge node combines the decision with the vetoes in force, then a deterministic risk check runs, a human approval interrupt can stop the round, orders are planned and the audit chain is sealed. When the council is not called the gate goes straight to the merge. A SQLite checkpointer saves the state after every step, and every node appends an entry to a hash-chained audit log.</desc>
+  <desc id="d">One council round as a LangGraph state graph. Round inputs enter a gate. When the council is called, three members run in parallel and a president reads their opinions; a merge node combines the decision with the vetoes in force, then a deterministic risk check runs, a human approval interrupt can stop the round, orders are planned and the audit chain is sealed. When the council is not called the gate goes straight to the merge. A SQLite checkpointer saves the state after every step, and the final audit node hashes the recorded steps into a chain at the end of a finished round.</desc>
   <defs>
     <style>
       .bg{fill:#0b0f1a}
@@ -88,8 +88,8 @@
   <!-- audit log -->
   <rect class="ok" x="48" y="580" width="1056" height="84" rx="12"/>
   <text class="h" x="68" y="610">Hash-chained audit log</text>
-  <text class="s" x="68" y="634">Every node appends an entry (round, node, data, previous hash, hash).</text>
-  <text class="s" x="68" y="652">Change or remove an entry in the middle and the chain no longer verifies.</text>
+  <text class="s" x="68" y="634">When a round finishes, the audit node chains its recorded steps (round, node, data, previous hash, hash).</text>
+  <text class="s" x="68" y="652">Change or remove an entry at the start or in the middle and it no longer verifies; cutting the end is not detected.</text>
 
   <!-- wires row A -->
   <path class="wire" d="M196 223 H248" marker-end="url(#a)"/>
@@ -113,5 +113,5 @@
 
   <!-- audit trail -->
   <path class="trail" d="M600 544 V578" marker-end="url(#g)"/>
-  <text class="lblg" x="612" y="566">every node appends</text>
+  <text class="lblg" x="612" y="566">audit node chains the steps</text>
 </svg>
