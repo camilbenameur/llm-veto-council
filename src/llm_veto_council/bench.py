@@ -74,16 +74,43 @@ def loc_report() -> dict[str, Any]:
 
 def coverage(cfg: Any, rec: Any, inp: Any) -> list[dict[str, Any]]:
     """For each question an auditor may ask about one round: can it be answered from what each implementation
-    records? Checked by looking for the fields in the artefacts of a real run (the questions are this bench's
-    own checklist, not a standard)."""
+    records? Every answer is computed from the artefacts of a real run, none is a constant. The questions are this
+    bench's own checklist, not a standard, and five of them are about features only the graph has: for the
+    hand-written council the answer is whether any recorded field (or, for the resume question, any method) of
+    that kind exists.
+
+    The graph is run twice: once plainly, and once with an approval threshold of 1 bp on a SQLite checkpoint,
+    parked at the approval by one `Council`, then answered and finished by another `Council` with a fresh model
+    double. That second run answers the human-approval question (a decision is on the trail) and the resume
+    question (it ends without one model call: the members and the president answered before the park)."""
+    from arena.perp.trend_council import TrendDecider
+    from langgraph.checkpoint.sqlite import SqliteSaver
+
     hw = outcome.run_handwritten(inp, llmmod.RecordedLLM(rec.round_id), cfg).raw
     c, t = hw.extra["council"], hw.extra["trend"]
     rec_keys = set(hw.council[0]) if hw.council else set()
-    l = llmmod.RecordedLLM(rec.round_id)
-    state = graph.Council(cfg, l).run(inp)
+    hw_keys = {k.lower() for k in set(c) | set(t) | rec_keys | set(rec.payload)}
+
+    def hw_has(*words: str) -> bool:
+        return any(w in k for k in hw_keys for w in words)
+
+    hw_can_resume = any(w in name.lower() for name in dir(TrendDecider) for w in ("resume", "checkpoint"))
+    state = graph.Council(cfg, llmmod.RecordedLLM(rec.round_id)).run(inp)
     nodes = {e["node"]: e["data"] for e in state["audit"]}
     members = [e["data"] for e in state["audit"] if e["node"] == "member"]
     journal_hash = "message_sha256" in rec.payload  # production journals it in round_data (outside the decider)
+    tampered = json.loads(json.dumps(state["audit"]))
+    tampered[-1]["data"] = {"edited": True}
+    with tempfile.TemporaryDirectory(prefix="cgb-coverage-") as tmp, SqliteSaver.from_conn_string(f"{tmp}/c.sqlite") as saver:
+        parked = graph.Council(cfg, llmmod.RecordedLLM(rec.round_id), checkpointer=saver, approval_threshold_bp=1).run(inp)
+        later = llmmod.RecordedLLM(rec.round_id)  # a new process would build a new double
+        done = graph.Council(cfg, later, checkpointer=saver, approval_threshold_bp=1).answer(inp, True, "coverage-check")
+    approval = next((e["data"] for e in done.get("audit", []) if e["node"] == "approval"), {})
+    asked_and_answered = "__interrupt__" in parked and approval == {"required": True, "approved": True, "approver": "coverage-check"}
+    resumed = (
+        "__interrupt__" in parked and later.calls == [] and graph.verify_chain(done.get("audit", []))
+        and done.get("result", {}).get("trend", {}).get("final_bp") == state["result"]["trend"]["final_bp"]
+    )  # fmt: skip
     rows = [
         ("Which prompt text did each member run (hash)?", "persona_sha256" in rec_keys and "prompts_sha256" in c, "persona_sha256" in members[0] and "prompts_sha256" in nodes["gate"]),
         ("What exact input message did the members receive (hash)?", journal_hash, "message_sha256" in members[0]),
@@ -91,12 +118,12 @@ def coverage(cfg: Any, rec: Any, inp: Any) -> list[dict[str, Any]]:
         ("Digest of each raw model reply?", "stream_sha256" in rec_keys, "stream_sha256" in members[0] and "reply_sha256" in members[0]),
         ("Cost, tokens and latency of each call?", {"cost_uusd", "input_tokens", "latency_ms"} <= rec_keys, {"cost_uusd", "input_tokens", "latency_ms"} <= set(members[0])),
         ("What did the President decide, with its justification?", "justification" in t and "validity_h" in t, "decision" in nodes["president"]),
-        ("Which brakes were in force BEFORE the round?", False, "prior" in nodes["resolve"]),
+        ("Which brakes were in force BEFORE the round?", hw_has("prior", "before"), bool(nodes["resolve"].get("prior") is not None)),
         ("Which brakes are in force AFTER the round, and why?", "coefficients" in t, "brakes" in nodes["resolve"]),
-        ("Which deterministic policy checks ran, with their result?", False, "violations" in nodes["risk"]),
-        ("Was a human asked, who answered, what?", False, {"required", "approved"} <= set(nodes["approval"]) or "required" in nodes["approval"]),
-        ("Is the record of the round tamper-evident (hash chain)?", False, graph.verify_chain(state["audit"])),
-        ("Can the round be resumed from the state after each step?", False, True),
+        ("Which deterministic policy checks ran, with their result?", hw_has("violation", "policy_check", "compliance"), "violations" in nodes["risk"]),
+        ("Was a human asked, who answered, what?", hw_has("approv", "approver"), asked_and_answered),
+        ("Is the record of the round tamper-evident (hash chain)?", hw_has("prev_hash", "chain"), graph.verify_chain(state["audit"]) and not graph.verify_chain(tampered)),
+        ("Can the round be resumed from the state after each step?", hw_can_resume, resumed),
     ]  # fmt: skip
     return [{"question": q, "handwritten": bool(a), "graph": bool(b)} for q, a, b in rows]
 
