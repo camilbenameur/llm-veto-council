@@ -4,6 +4,11 @@ Usage: python scripts/extract_corpus.py <arena checkout> [--portfolio council-pe
 
 Reads <arena>/var-perp/journal/events.jsonl (a hash chain that is still being appended to: a partial last
 line is ignored) and <arena>/var-perp/rounds/<round>/<portfolio dir>/. Nothing is written under <arena>.
+
+That directory is the runtime state of a private deployment and is not published: the script is for the owner of
+that journal, and cannot be run from public sources. Everything it writes is scrubbed on the way out (model names
+made generic; runner-local identifiers dropped from the member streams) and checked against `DENYLIST`: it stops
+with an error rather than write a file that matches.
 """
 
 from __future__ import annotations
@@ -12,11 +17,57 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 import shutil
+import sys
 from pathlib import Path
 
 KEEP = {"round_data", "trend_engine_target", "agent_decision", "perp_fill", "council_opinion", "tool_call", "perp_llm_skipped"}
 MEMBERS = ("news_watcher", "controller", "risk_advocate", "president")
+
+
+# what must not be in the frozen corpus: runner-local paths and identifiers (the model names come from arena: see below)
+DENYLIST = re.compile(r"/run/user|/home/|/tmp/|session_id|messaging_socket_path")
+RUNNER_KEYS = ("session_id", "cwd", "original_cwd", "messaging_socket_path")  # of a stream event; no parser reads them
+
+
+def model_names(arena: Path) -> tuple[str, str]:
+    """(the members' model, the President's model) as arena names them, to be replaced by generic names."""
+    sys.path.insert(0, str(arena))
+    from arena.perp.council import MEMBERS_MODEL, PRESIDENT_MODELS
+
+    return MEMBERS_MODEL, next(m for m in PRESIDENT_MODELS if m != MEMBERS_MODEL)
+
+
+def rename_models(data: bytes, names: tuple[str, str]) -> bytes:
+    return data.replace(names[0].encode(), b"member-model").replace(names[1].encode(), b"president-model")
+
+
+def scrub_stream(data: bytes, names: tuple[str, str] | None = None) -> bytes:
+    """A member's stream without the model names (when `names` is given) and the runner-local keys of each event.
+    The other bytes of every line are kept as they were (compact JSON, no ASCII escapes)."""
+    text = (rename_models(data, names) if names else data).decode("utf-8")
+    lines = []
+    for line in text.splitlines():
+        ev = json.loads(line)
+        for k in RUNNER_KEYS:
+            ev.pop(k, None)
+        lines.append(json.dumps(ev, separators=(",", ":"), ensure_ascii=False))
+    return ("\n".join(lines) + ("\n" if text.endswith("\n") else "")).encode("utf-8")
+
+
+def scrub_config(text: str) -> str:
+    """The council config with generic model names (arena's own loader needs its names back: see handwritten.py)."""
+    text = re.sub(r'(?m)^(model\s*=\s*)"[^"]*"', r'\1"member-model"', text)
+    return re.sub(r'(?m)^(president_model\s*=\s*)"[^"]*"', r'\1"president-model"', text)
+
+
+def check_clean(label: str, data: bytes, names: tuple[str, ...] = ()) -> None:
+    """Stop the script rather than write a file that matches the denylist or still names a model."""
+    text = data.decode("utf-8", "replace")
+    hit = DENYLIST.search(text) or next((re.search(re.escape(n), text) for n in names if n in text), None)
+    if hit:
+        raise SystemExit(f"{label}: refusing to write, it matches the denylist ({hit.group()!r})")
 
 
 def gz_write(path: Path, data: bytes) -> None:
@@ -41,8 +92,11 @@ def main() -> None:
             target.unlink()
     cfg = out / "config"
     cfg.mkdir(parents=True, exist_ok=True)
+    names = model_names(a.arena)
     for name in ("perp-council-trend-1x.toml", "policy-perp-council-trend-1x.toml"):
-        shutil.copy(a.arena / "config" / name, cfg / name)
+        text = scrub_config((a.arena / "config" / name).read_text())
+        check_clean(name, text.encode(), names)
+        (cfg / name).write_text(text)
     kept: list[dict] = []
     last = None
     n_lines = 0
@@ -58,7 +112,8 @@ def main() -> None:
             last = e
             if e["type"] in KEEP and e["payload"].get("portfolio") == a.portfolio:
                 kept.append(e)
-    body = "".join(json.dumps(e, separators=(",", ":")) + "\n" for e in kept).encode()
+    body = rename_models("".join(json.dumps(e, separators=(",", ":")) + "\n" for e in kept).encode(), names)
+    check_clean("events", body, names)
     gz_write(out / "events.jsonl.gz", body)
     rounds = [e for e in kept if e["type"] == "round_data"]
     manifest = {
@@ -76,13 +131,16 @@ def main() -> None:
         rid = p["round"]
         src = var / p["path"]
         dst = out / "rounds" / str(rid)
-        rj = (src / "round.json").read_bytes()
+        rj = rename_models((src / "round.json").read_bytes(), names)
+        check_clean(f"round {rid} round.json", rj, names)
         gz_write(dst / "round.json.gz", rj)
         have = []
         for m in MEMBERS:
             s = src / "members" / m / "stream.jsonl"
             if s.exists():
-                gz_write(dst / "members" / f"{m}.stream.jsonl.gz", s.read_bytes())
+                stream = scrub_stream(s.read_bytes(), names)
+                check_clean(f"round {rid} {m} stream", stream, names)
+                gz_write(dst / "members" / f"{m}.stream.jsonl.gz", stream)
                 have.append(m)
         manifest["rounds"].append({"round": rid, "seq": rd["seq"], "kind": p["kind"], "members": have,
                                    "round_json_sha256": hashlib.sha256(rj).hexdigest()})
