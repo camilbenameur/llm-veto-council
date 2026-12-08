@@ -216,6 +216,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--max-usd", type=float, default=0.0, help="spending cap in USD, enforced only with --price-in/--price-out (refused without them); 0 (default) is for a server on this machine")
     ap.add_argument("--price-in", type=float, default=0.0, help="USD per million input tokens")
     ap.add_argument("--price-out", type=float, default=0.0, help="USD per million output tokens")
+    ap.add_argument("--server-info", help="free text recorded in the result file: model file and its sha256, quantisation, server build "
+                    "and command line, so that the run can be set up again")
     ap.add_argument("--timeout-s", type=float, help="per-call timeout for members and president (default: the council config's)")
     ap.add_argument("--max-tokens", type=int, default=4096)
     ap.add_argument("--temperature", type=float, default=0.0)
@@ -266,6 +268,8 @@ def main(argv: list[str] | None = None) -> int:
               "temperature": a.temperature, "seed": None if a.no_seed else a.seed, "structured": not a.no_structured,
               "timeout_s": a.timeout_s, "max_tokens": a.max_tokens}  # fmt: skip
     # each option is recorded only when used, so that files written before it existed still resume
+    if a.server_info:
+        config["server_info"] = a.server_info
     if a.control:
         config["control"] = a.control
     if a.only:

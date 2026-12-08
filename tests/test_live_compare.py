@@ -76,6 +76,18 @@ def test_a_run_compares_both_implementations_on_one_endpoint_and_resumes(server,
     assert live.main(args) == 0 and len(Fake.bodies) == 24  # everything done: nothing is sent again
 
 
+def test_the_server_info_is_recorded_in_the_result_file(server, tmp_path):
+    out = tmp_path / "live.json"
+    info = "model.gguf sha256 ab12, Q4_K_M, llama-server b1234 --jinja -c 8192 --parallel 2"
+    assert live.main(["--base-url", server, "--model", "m", "--limit", "1", "--server-info", info, "--out", str(out)]) == 0
+    assert json.loads(out.read_text())["config"]["server_info"] == info
+    other = ["--base-url", server, "--model", "m", "--limit", "1", "--server-info", "another build", "--out", str(out)]
+    with pytest.raises(SystemExit):  # the run cannot silently go on with a different server
+        live.main(other)
+    live.main(["--base-url", server, "--model", "m", "--limit", "1", "--out", str(tmp_path / "plain.json")])
+    assert "server_info" not in json.loads((tmp_path / "plain.json").read_text())["config"]
+
+
 def test_an_existing_file_with_other_settings_is_refused(server, tmp_path):
     out = tmp_path / "live.json"
     live.main(["--base-url", server, "--model", "m", "--limit", "1", "--out", str(out)])
