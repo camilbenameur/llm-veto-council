@@ -97,6 +97,9 @@ def side(o: outcome.Outcome, t: Tally, state: dict[str, Any] | None) -> dict[str
     return out
 
 
+LABELS = {"handwritten": "hand-written", "handwritten-repeat": "hand-written (repeat)", "graph": "graph", "graph-repeat": "graph (repeat)"}
+
+
 def sides(doc: dict[str, Any]) -> tuple[str, str]:
     """Row keys of the two runs on each item: both implementations, or one implementation and its repeat."""
     impl = doc["config"].get("control")
@@ -122,7 +125,15 @@ def cases(args: argparse.Namespace) -> list[tuple[str, Any]]:
     specs = [s for s in json.loads((corpus.DATA / "scenarios.json").read_text())["scenarios"] if not s["scripts"] and s["veto"]]
     out = [(f"corpus:{r.round_id}", inputs.from_corpus(r, evs)) for r in pick_rounds(recs)]
     out += [(f"scenario:{s['id']}", scenarios.to_inputs(s, base, 9_100_000 + k)[0]) for k, s in enumerate(specs)]
-    return out[: args.limit] if args.limit else out
+    if args.only:
+        missing = set(args.only) - {label for label, _ in out}
+        if missing:
+            sys.exit(f"unknown item(s): {', '.join(sorted(missing))}")
+        out = [(label, inp) for label, inp in out if label in args.only]
+    out = out[: args.limit] if args.limit else out
+    if args.repeat > 1:  # each repetition is its own row, labelled <item>#<k>
+        out = [(f"{label}#{k}", inp) for label, inp in out for k in range(1, args.repeat + 1)]
+    return out
 
 
 def estimate_calls(cfg: Any, inp: Any) -> int:
@@ -157,18 +168,18 @@ def markdown(doc: dict[str, Any]) -> str:
     a, b = sides(doc)
     hw, g = s[a], s[b]
     lines = [
-        f"# Live {'control run (' + a + ' twice)' if c.get('control') else 'comparison'}: {c['model']}", "",
+        f"# Live {'control run (' + LABELS[a] + ' twice)' if c.get('control') else 'comparison'}: {c['model']}", "",
         f"Endpoint `{c['base_url']}`, member model `{c['model']}`, president model `{c['president_model']}`, "
         f"extra body `{json.dumps(c['extra_body'])}`, temperature {c['temperature']}, seed {c['seed']}.",
         f"{s['items']} items done, {len(doc['plan'])} planned" + (f". Stopped: {doc['stopped']}" if doc["stopped"] else "."), "",
         f"Decisions (coefficients, final targets, orders) identical on **{s['agree']} of {s['items']}** items; "
-        f"same brake levels, targets and orders on {s['same_brakes_and_targets']} (the rest of the coefficients is the "
-        "president's reason text and validity).",
+        f"same brake levels, targets and orders on {s['same_brakes_and_targets']} (the remaining difference is the "
+        "president's free-text reason and validity).",
     ]  # fmt: skip
     if not c.get("control"):
         lines.append(f"Audit questions answered (of 12): hand-written {s['audit_questions_answered']['handwritten']}, graph "
                      f"{s['audit_questions_answered']['graph']}; graph hash chain valid on {s['graph_audit_chain_ok']} of {s['items']} rounds.")  # fmt: skip
-    head = ("hand-written", "graph") if not c.get("control") else (a, b)
+    head = (LABELS[a], LABELS[b])
     lines += [
         "", f"| | {head[0]} | {head[1]} |", "|---|---|---|",
         f"| model calls | {hw['calls']} | {g['calls']} |",
@@ -212,6 +223,8 @@ def parser() -> argparse.ArgumentParser:
     ap.add_argument("--no-structured", action="store_true", help="do not send response_format (the prompt alone asks for JSON)")
     ap.add_argument("--control", choices=("handwritten", "graph"),
                     help="run this implementation twice on each item (noise floor of the comparison)")
+    ap.add_argument("--only", nargs="+", metavar="ITEM", help="only these items, e.g. corpus:1795896000")
+    ap.add_argument("--repeat", type=int, default=1, help="run each item N times (one row per repetition)")
     ap.add_argument("--limit", type=int, help="only the first N items")
     ap.add_argument("--out", type=Path, help="default: results/live-<model>.json")
     ap.add_argument("--restart", action="store_true", help="ignore an existing output file")
@@ -221,6 +234,8 @@ def parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     a = parser().parse_args(argv)
+    if a.repeat < 1:
+        sys.exit("--repeat must be at least 1")
     president_model = a.president_model or a.model
     try:
         extra = json.loads(a.extra_body)
@@ -245,8 +260,13 @@ def main(argv: list[str] | None = None) -> int:
     config = {"base_url": a.base_url, "model": a.model, "president_model": president_model, "extra_body": extra,
               "temperature": a.temperature, "seed": None if a.no_seed else a.seed, "structured": not a.no_structured,
               "timeout_s": a.timeout_s, "max_tokens": a.max_tokens}  # fmt: skip
-    if a.control:  # absent otherwise, so that files written before the option still resume
+    # each option is recorded only when used, so that files written before it existed still resume
+    if a.control:
         config["control"] = a.control
+    if a.only:
+        config["only"] = sorted(a.only)
+    if a.repeat > 1:
+        config["repeat"] = a.repeat
     doc: dict[str, Any] = {"config": config, "plan": [label for label, _ in items], "rows": [], "stopped": None, "audit": {}}
     if out.exists() and not a.restart:
         prev = json.loads(out.read_text())

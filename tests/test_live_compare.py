@@ -111,7 +111,7 @@ def test_a_control_run_repeats_one_implementation(server, tmp_path, impl):
         assert ("audit_chain_ok" in r[impl]) == (impl == "graph")
     assert "audit_questions_answered" not in doc["summary"]
     assert len(Fake.bodies) == 16
-    assert f"control run ({impl} twice)" in out.with_suffix(".md").read_text()
+    assert f"control run ({live.LABELS[impl]} twice)" in out.with_suffix(".md").read_text()
     with pytest.raises(SystemExit):  # a comparison does not resume a control file
         live.main(["--base-url", server, "--model", "m", "--limit", "2", "--out", str(out)])
 
@@ -128,3 +128,14 @@ def test_a_different_reason_text_keeps_the_same_brakes():
     assert live.same_brakes(row, "a", "b")
     assert not live.same_brakes({**row, "b": {"coefficients": {"X": "0"}}}, "a", "b")
     assert not live.same_brakes({**row, "differences": ["coefficients", "final_bp"]}, "a", "b")
+
+
+def test_only_and_repeat_select_and_repeat_items(server, tmp_path):
+    out = tmp_path / "rep.json"
+    args = ["--base-url", server, "--model", "m", "--only", "scenario:S01-calm", "--repeat", "3", "--out", str(out)]
+    assert live.main(args) == 0
+    doc = json.loads(out.read_text())
+    assert [r["case"] for r in doc["rows"]] == ["scenario:S01-calm#1", "scenario:S01-calm#2", "scenario:S01-calm#3"]
+    assert len(Fake.bodies) == 3 * 2 * 4
+    with pytest.raises(SystemExit):
+        live.main(["--base-url", server, "--model", "m", "--only", "corpus:0", "--dry-run"])

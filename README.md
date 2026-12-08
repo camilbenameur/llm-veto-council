@@ -41,16 +41,28 @@ Arena is installed from the commit pinned in `requirements.txt`. To use a local 
 
 ## Live run
 
-`scripts/live_compare.py` sends the same rounds to both implementations through one OpenAI-compatible endpoint (llama-server, vLLM, a hosted API) and writes `results/live-<model>.json` and `.md`: decisions, agreement, calls, tokens and wall time per implementation. Results with an open-weight model will be added here.
+`scripts/live_compare.py` sends the same items to both implementations through one OpenAI-compatible endpoint and writes `results/live-<model>.json` and `.md`. With `--control handwritten` it runs the hand-written council twice instead, to measure run-to-run noise: even at temperature 0, a server that batches parallel requests can answer differently from one run to the next.
+
+Run on 2026-12-07 with gpt-oss-20b (llama.cpp on CPU, reasoning effort low, temperature 0, seed 0) on 19 items: 12 recorded rounds and 7 of the 30 scenarios. On 2 of the scenarios the council is not called, so 17 items reach the model. A brake is the president's keep, halve or cancel level for one contract; "fully identical" also compares the president's free-text reason and validity.
+
+| Pair | Same brakes, targets and orders | Fully identical |
+|---|---|---|
+| graph vs hand-written | 15 of 19 | 14 of 19 |
+| hand-written vs itself (control) | 17 of 19 | 16 of 19 |
+
+- One graph difference is by design: in scenario S30 the risk node clamps a target above arena's position limit, as offline.
+- The other three are the three recorded rounds with open positions. On two of them the control also disagrees with itself. On the third, the graph cancelled every target while all three hand-written runs braked nothing; with a single graph run there, this sample cannot tell whether the graph changes decisions.
+- Both implementations made 68 model calls each, with no unusable reply; the graph's hash chain is valid on all 19 items.
 
 ```
-python scripts/live_compare.py --base-url http://127.0.0.1:18080/v1 --model gpt-oss-20b --dry-run
+python scripts/live_compare.py --base-url http://127.0.0.1:18080/v1 --model gpt-oss-20b \
+  --extra-body '{"chat_template_kwargs": {"reasoning_effort": "low"}}' [--control handwritten]
 ```
 
 ## Limits
 
-- It says nothing about trading performance: 84 of the 87 recorded council decisions kept the target unchanged, and the scenarios are invented.
-- No live model has been run yet, so latency, cost and agreement under model noise are unmeasured.
+- It says nothing about trading performance: 84 of the 87 recorded council decisions kept the target unchanged (the 88th called round recorded no decision), and the scenarios are invented.
+- The live run is one model, 19 items and one run per side; the server shared its CPU with another job, so its wall times are not compared.
 - The hash chain detects an altered or removed entry, not a trail cut short at its end; it is unsigned, and approvals carry a name given by the caller.
 - A resumed round can decide on a market that has moved; arena itself never replays a round cut after a model call.
 
