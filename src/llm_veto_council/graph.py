@@ -250,8 +250,10 @@ def build_graph(cfg: Any, llm: llmmod.LLM, *, checkpointer: Any = None, approval
             return {"approval": None, **fact("approval", 0, {"required": False})}
         answer = interrupt({"round": inp["round_id"], "increase_bp": r["increase_bp"], "threshold_bp": r["threshold_bp"],
                             "final_bp": r["final_bp"], "brakes": state["brakes"]})  # fmt: skip
-        ok = isinstance(answer, dict) and answer.get("approved") is True and bool(str(answer.get("approver", "")).strip())
-        rec = {"required": True, "approved": ok, "approver": str(answer.get("approver", ""))[:80] if isinstance(answer, dict) else ""}
+        who = answer.get("approver") if isinstance(answer, dict) else None
+        name = who.strip()[:80] if isinstance(who, str) else ""  # a None or a number is not a name (str(None) is "None")
+        ok = isinstance(answer, dict) and answer.get("approved") is True and bool(name)
+        rec = {"required": True, "approved": ok, "approver": name}
         return {"approval": rec, **fact("approval", 0, rec)}
 
     def plan(state: State) -> dict[str, Any]:
