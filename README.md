@@ -43,7 +43,7 @@ Arena is installed from the commit pinned in `requirements.txt`. To use a local 
 
 `scripts/live_compare.py` sends the same items to both implementations through one OpenAI-compatible endpoint and writes `results/live-<model>.json` and `.md`. With `--control handwritten` it runs the hand-written council twice instead, to measure run-to-run noise: even at temperature 0, a server that batches parallel requests can answer differently from one run to the next.
 
-Run on 2026-12-07 with gpt-oss-20b (llama.cpp on CPU, reasoning effort low, temperature 0, seed 0) on 19 items: 12 recorded rounds and 7 of the 30 scenarios. On 2 of the scenarios the council is not called, so 17 items reach the model. A brake is the president's keep, halve or cancel level for one contract; "fully identical" also compares the president's free-text reason and validity.
+Run on 7-8 December 2026 with gpt-oss-20b (llama.cpp on CPU, reasoning effort low, temperature 0, seed 0) on 19 items: 12 recorded rounds and 7 of the 30 scenarios. On 2 of the scenarios the council is not called, so 17 items reach the model. A brake is the president's keep, halve or cancel level for one contract; "fully identical" also compares the president's free-text reason and validity.
 
 | Pair | Same brakes, targets and orders | Fully identical |
 |---|---|---|
@@ -51,7 +51,7 @@ Run on 2026-12-07 with gpt-oss-20b (llama.cpp on CPU, reasoning effort low, temp
 | hand-written vs itself (control) | 17 of 19 | 16 of 19 |
 
 - One graph difference is by design: in scenario S30 the risk node clamps a target above arena's position limit, as offline.
-- The other three are the three recorded rounds with open positions. On two of them the control also disagrees with itself. On the third, the graph cancelled every target while all three hand-written runs braked nothing; with a single graph run there, this sample cannot tell whether the graph changes decisions.
+- The other three are the three recorded rounds with open positions. On two of them the control also disagrees with itself. On the third, repeated with `--only corpus:1795896000 --repeat 5`, the graph cancelled every target in 2 of 6 runs and the hand-written council in none of 8: too few runs to tell whether the graph changes decisions (Fisher's exact test, p = 0.16).
 - Both implementations made 68 model calls each, with no unusable reply; the graph's hash chain is valid on all 19 items.
 
 ```
@@ -62,7 +62,7 @@ python scripts/live_compare.py --base-url http://127.0.0.1:18080/v1 --model gpt-
 ## Limits
 
 - It says nothing about trading performance: 84 of the 87 recorded council decisions kept the target unchanged (the 88th called round recorded no decision), and the scenarios are invented.
-- The live run is one model, 19 items and one run per side; the server shared its CPU with another job, so its wall times are not compared.
+- The live run is one model and 19 items, with one run per side except the repeated round; the server shared its CPU with another job, so its wall times are not compared.
 - The hash chain detects an altered or removed entry, not a trail cut short at its end; it is unsigned, and approvals carry a name given by the caller.
 - A resumed round can decide on a market that has moved; arena itself never replays a round cut after a model call.
 
